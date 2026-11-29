@@ -20,6 +20,7 @@ public class LotteryConfigTools(
     /// <summary>
     /// Retrieves all lottery configurations.
     /// </summary>
+    /// <param name="cancellationToken">The cancellation token.</param>
     [McpServerTool]
     [Description("Retrieves all available lottery configurations.")]
     public Task<Result<IReadOnlyList<LotteryConfig>>> List(
@@ -32,6 +33,7 @@ public class LotteryConfigTools(
     /// Retrieves a lottery configuration by its identifier.
     /// </summary>
     /// <param name="id">The configuration identifier.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
     [McpServerTool]
     [Description("Retrieves a lottery configuration by its identifier.")]
     public Task<Result<LotteryConfig>> GetById(
@@ -45,6 +47,7 @@ public class LotteryConfigTools(
     /// Creates a lottery configuration.
     /// </summary>
     /// <param name="lotteryConfig">The configuration to create.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
     [McpServerTool]
     [Description("Creates a new lottery configuration.")]
     public Task<ResultEmpty> Create(
@@ -58,6 +61,7 @@ public class LotteryConfigTools(
     /// Updates an existing lottery configuration.
     /// </summary>
     /// <param name="lotteryConfig">The configuration to update.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
     [McpServerTool]
     [Description("Updates an existing lottery configuration.")]
     public Task<ResultEmpty> Update(
@@ -71,6 +75,7 @@ public class LotteryConfigTools(
     /// Deletes a lottery configuration.
     /// </summary>
     /// <param name="id">The configuration identifier.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
     [McpServerTool]
     [Description("Deletes a lottery configuration by its identifier.")]
     public Task<ResultEmpty> Delete(

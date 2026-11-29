@@ -10,6 +10,10 @@ namespace BrazilianLotteryPlatform.Infrastructure.Data.Configurations;
 /// </summary>
 public class LotteryConfigConfiguration : IEntityTypeConfiguration<LotteryConfig>
 {
+    /// <summary>
+    /// Configures the LotteryConfig entity model.
+    /// </summary>
+    /// <param name="builder">The builder used to configure the entity.</param>
     public void Configure(EntityTypeBuilder<LotteryConfig> builder)
     {
         builder.HasKey(x => x.Id);

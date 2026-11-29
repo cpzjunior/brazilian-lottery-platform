@@ -1,5 +1,4 @@
-﻿
-using BrazilianLotteryPlatform.Application.Common.Results;
+﻿using BrazilianLotteryPlatform.Application.Common.Results;
 using BrazilianLotteryPlatform.Application.Interfaces.Services;
 using BrazilianLotteryPlatform.Domain.Entities;
 using Microsoft.AspNetCore.Http;
@@ -21,11 +20,12 @@ public class LotteryConfigController(
     /// <summary>
     /// Retrieves all lottery configurations.
     /// </summary>
+    /// <param name="cancellationToken">The cancellation token.</param>
     [HttpGet]
     [ProducesResponseType(typeof(IReadOnlyList<LotteryConfig>), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetAll(CancellationToken cancellationToken)
     {
-        var result = await lotteryConfigService.List(cancellationToken);
+        Result<IReadOnlyList<LotteryConfig>> result = await lotteryConfigService.List(cancellationToken);
 
         return Ok(result.Value);
     }
@@ -34,6 +34,7 @@ public class LotteryConfigController(
     /// Retrieves a lottery configuration by its identifier.
     /// </summary>
     /// <param name="id">The configuration identifier.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
     [HttpGet("{id}")]
     [ProducesResponseType(typeof(LotteryConfig), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -41,11 +42,11 @@ public class LotteryConfigController(
         string id,
         CancellationToken cancellationToken)
     {
-        var result = await lotteryConfigService.GetById(id, cancellationToken);
+        Result<LotteryConfig> result = await lotteryConfigService.GetById(id, cancellationToken);
 
         if (!result.IsSuccess)
         {
-            return HandleError(result.Error!);
+            return StatusCode((int)result.Error.Type, result.Error);
         }
 
         return Ok(result.Value);
@@ -55,6 +56,7 @@ public class LotteryConfigController(
     /// Creates a lottery configuration.
     /// </summary>
     /// <param name="lotteryConfig">The configuration to create.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
     [HttpPost]
     [ProducesResponseType(typeof(LotteryConfig), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status409Conflict)]
@@ -62,12 +64,12 @@ public class LotteryConfigController(
         [FromBody] LotteryConfig lotteryConfig,
         CancellationToken cancellationToken)
     {
-        var result = await lotteryConfigService.Create(
+        ResultEmpty result = await lotteryConfigService.Create(
             lotteryConfig, cancellationToken);
 
         if (!result.IsSuccess)
         {
-            return HandleError(result.Error!);
+            return StatusCode((int)result.Error.Type, result.Error);
         }
 
         return CreatedAtAction(
@@ -79,26 +81,22 @@ public class LotteryConfigController(
     /// <summary>
     /// Updates an existing lottery configuration.
     /// </summary>
-    /// <param name="id">The configuration identifier.</param>
     /// <param name="lotteryConfig">The updated configuration.</param>
-    [HttpPut("{id}")]
+    /// <param name="cancellationToken">The cancellation token.</param>
+    [HttpPut("")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Update(
-        string id,
         [FromBody] LotteryConfig lotteryConfig,
         CancellationToken cancellationToken)
     {
-        if (id != lotteryConfig.Id)
-            return BadRequest("The route identifier does not match the configuration identifier.");
-
-        var result = await lotteryConfigService.Update(
+        ResultEmpty result = await lotteryConfigService.Update(
             lotteryConfig, cancellationToken);
 
         if (!result.IsSuccess)
         {
-            return HandleError(result.Error!);
+            return StatusCode((int)result.Error.Type, result.Error);
         }
 
         return NoContent();
@@ -108,6 +106,7 @@ public class LotteryConfigController(
     /// Deletes a lottery configuration.
     /// </summary>
     /// <param name="id">The configuration identifier.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
     [HttpDelete("{id}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -115,23 +114,13 @@ public class LotteryConfigController(
         string id,
         CancellationToken cancellationToken)
     {
-        var result = await lotteryConfigService.Delete(id, cancellationToken);
+        ResultEmpty result = await lotteryConfigService.Delete(id, cancellationToken);
 
         if (!result.IsSuccess)
         {
-            return HandleError(result.Error!);
+            return StatusCode((int)result.Error.Type, result.Error);
         }
 
         return NoContent();
-    }
-
-    private IActionResult HandleError(Error error)
-    {
-        return error.Code switch
-        {
-            "LOTTERY_CONFIG_NOT_FOUND" => NotFound(error),
-            "LOTTERY_CONFIG_ALREADY_EXISTS" => Conflict(error),
-            _ => BadRequest(error)
-        };
     }
 }

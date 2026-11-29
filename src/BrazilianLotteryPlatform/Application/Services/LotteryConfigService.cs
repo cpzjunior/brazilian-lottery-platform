@@ -1,4 +1,5 @@
-﻿
+﻿using BrazilianLotteryPlatform.Application.Common.Errors.Enums;
+using BrazilianLotteryPlatform.Application.Common.Errors.Resolvers.Interfaces;
 using BrazilianLotteryPlatform.Application.Common.Results;
 using BrazilianLotteryPlatform.Application.Interfaces.Repositories;
 using BrazilianLotteryPlatform.Application.Interfaces.Services;
@@ -12,20 +13,29 @@ namespace BrazilianLotteryPlatform.Application.Services;
 /// <summary>
 /// Provides operations for managing lottery configurations.
 /// </summary>
-public class LotteryConfigService(
-    ILotteryConfigRepository repository) : ILotteryConfigService
+public class LotteryConfigService : ILotteryConfigService
 {
-    private const string NotFoundCode = "LOTTERY_CONFIG_NOT_FOUND";
-    private const string AlreadyExistsCode = "LOTTERY_CONFIG_ALREADY_EXISTS";
+    private readonly IErrorInfoResolver _errorInfoResolver;
+    private readonly ILotteryConfigRepository _lotteryConfigRepository;
 
-    private const string NotFoundMessage = "Lottery configuration was not found.";
-    private const string AlreadyExistsMessage = "Lottery configuration already exists.";
+    /// <summary>
+    /// Initializes a new instance of the LotteryConfigService class.
+    /// </summary>
+    /// <param name="errorInfoResolver">The resolver used to resolve application errors.</param>
+    /// <param name="lotteryConfigRepository">The repository used to access lottery configurations.</param>
+    public LotteryConfigService(
+        IErrorInfoResolver errorInfoResolver,
+        ILotteryConfigRepository lotteryConfigRepository)
+    {
+        _errorInfoResolver = errorInfoResolver;
+        _lotteryConfigRepository = lotteryConfigRepository;
+    }
 
     /// <inheritdoc />
     public async Task<Result<IReadOnlyList<LotteryConfig>>> List(
         CancellationToken cancellationToken = default)
     {
-        var configurations = await repository.List(cancellationToken);
+        IReadOnlyList<LotteryConfig> configurations = await _lotteryConfigRepository.List(cancellationToken);
 
         return Result<IReadOnlyList<LotteryConfig>>.Success(configurations);
     }
@@ -35,12 +45,12 @@ public class LotteryConfigService(
         string id,
         CancellationToken cancellationToken = default)
     {
-        var configuration = await repository.GetById(id, cancellationToken);
+        LotteryConfig configuration = await _lotteryConfigRepository.GetById(id, cancellationToken);
 
         if (configuration is null)
         {
             return Result<LotteryConfig>.Failure(
-                new Error(NotFoundCode, NotFoundMessage));
+                _errorInfoResolver.Resolve(ErrorCode.NotFound.ToString()));
         }
 
         return Result<LotteryConfig>.Success(configuration);
@@ -51,16 +61,16 @@ public class LotteryConfigService(
         LotteryConfig lotteryConfig,
         CancellationToken cancellationToken = default)
     {
-        var existingConfiguration = await repository.GetById(
+        LotteryConfig existingConfiguration = await _lotteryConfigRepository.GetById(
             lotteryConfig.Id, cancellationToken);
 
         if (existingConfiguration is not null)
         {
             return ResultEmpty.Failure(
-                new Error(AlreadyExistsCode, AlreadyExistsMessage));
+                _errorInfoResolver.Resolve(ErrorCode.Conflict.ToString()));
         }
 
-        await repository.Add(lotteryConfig, cancellationToken);
+        await _lotteryConfigRepository.Add(lotteryConfig, cancellationToken);
 
         return ResultEmpty.Success();
     }
@@ -70,16 +80,16 @@ public class LotteryConfigService(
         LotteryConfig lotteryConfig,
         CancellationToken cancellationToken = default)
     {
-        var existingConfiguration = await repository.GetById(
+        LotteryConfig existingConfiguration = await _lotteryConfigRepository.GetById(
             lotteryConfig.Id, cancellationToken);
 
         if (existingConfiguration is null)
         {
             return ResultEmpty.Failure(
-                new Error(NotFoundCode, NotFoundMessage));
+                _errorInfoResolver.Resolve(ErrorCode.NotFound.ToString()));
         }
 
-        await repository.Update(lotteryConfig, cancellationToken);
+        await _lotteryConfigRepository.Update(lotteryConfig, cancellationToken);
 
         return ResultEmpty.Success();
     }
@@ -89,16 +99,16 @@ public class LotteryConfigService(
         string id,
         CancellationToken cancellationToken = default)
     {
-        var existingConfiguration = await repository.GetById(
+        LotteryConfig existingConfiguration = await _lotteryConfigRepository.GetById(
             id, cancellationToken);
 
         if (existingConfiguration is null)
         {
             return ResultEmpty.Failure(
-                new Error(NotFoundCode, NotFoundMessage));
+                _errorInfoResolver.Resolve(ErrorCode.NotFound.ToString()));
         }
 
-        await repository.Delete(id, cancellationToken);
+        await _lotteryConfigRepository.Delete(id, cancellationToken);
 
         return ResultEmpty.Success();
     }

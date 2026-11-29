@@ -16,9 +16,9 @@ public static class LotteryTicketPriceHelper
         int maxNumbersPerGame,
         decimal basePrice)
     {
-        var prices = new List<LotteryTicketPrice>();
+        List<LotteryTicketPrice> prices = new List<LotteryTicketPrice>();
 
-        for (var numbers = minNumbersPerGame; numbers <= maxNumbersPerGame; numbers++)
+        for (int numbers = minNumbersPerGame; numbers <= maxNumbersPerGame; numbers++)
         {
             prices.Add(new LotteryTicketPrice(numbers, CalculatePrice(numbers, minNumbersPerGame, basePrice)));
         }

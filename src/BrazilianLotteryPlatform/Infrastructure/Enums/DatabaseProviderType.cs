@@ -1,5 +1,4 @@
-﻿
-namespace BrazilianLotteryPlatform.Domain.Enums;
+﻿namespace BrazilianLotteryPlatform.Infrastructure.Enums;
 
 /// <summary>
 /// Defines the supported database providers.

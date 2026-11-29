@@ -57,7 +57,7 @@ public class LotteryConfigRepository(ApplicationDbContext context)
         string id,
         CancellationToken cancellationToken = default)
     {
-        var lotteryConfig = await context.LotteryConfigs
+        LotteryConfig lotteryConfig = await context.LotteryConfigs
             .FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
 
         if (lotteryConfig is null)

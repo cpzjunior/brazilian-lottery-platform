@@ -1,5 +1,5 @@
-﻿using BrazilianLotteryPlatform.Domain.Enums;
-using BrazilianLotteryPlatform.Infrastructure.Data;
+﻿using BrazilianLotteryPlatform.Infrastructure.Data;
+using BrazilianLotteryPlatform.Infrastructure.Enums;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -34,7 +34,7 @@ public static class DatabaseExtensions
         this IServiceCollection services,
         IConfiguration configuration)
     {
-        var provider = Enum.Parse<DatabaseProviderType>(
+        DatabaseProviderType provider = Enum.Parse<DatabaseProviderType>(
             configuration[DATABASE_PROVIDER_KEY] ?? nameof(DatabaseProviderType.SQLite),
             ignoreCase: true);
 
