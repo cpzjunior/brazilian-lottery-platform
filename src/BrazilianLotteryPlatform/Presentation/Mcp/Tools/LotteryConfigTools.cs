@@ -14,33 +14,18 @@ namespace BrazilianLotteryPlatform.Presentation.Mcp.Tools;
 /// Provides MCP tools for managing lottery configurations.
 /// </summary>
 [McpServerToolType]
-public class LotteryConfigTools(
-    ILotteryConfigService lotteryConfigService)
+public class LotteryConfigTools
 {
-    /// <summary>
-    /// Retrieves all lottery configurations.
-    /// </summary>
-    /// <param name="cancellationToken">The cancellation token.</param>
-    [McpServerTool]
-    [Description("Retrieves all available lottery configurations.")]
-    public Task<Result<IReadOnlyList<LotteryConfig>>> List(
-        CancellationToken cancellationToken)
-    {
-        return lotteryConfigService.List(cancellationToken);
-    }
+    private readonly ILotteryConfigService _lotteryConfigService;
 
     /// <summary>
-    /// Retrieves a lottery configuration by its identifier.
+    /// Initializes a new instance of the LotteryConfigTools class.
     /// </summary>
-    /// <param name="id">The configuration identifier.</param>
-    /// <param name="cancellationToken">The cancellation token.</param>
-    [McpServerTool]
-    [Description("Retrieves a lottery configuration by its identifier.")]
-    public Task<Result<LotteryConfig>> GetById(
-        string id,
-        CancellationToken cancellationToken)
+    /// <param name="lotteryConfigService">The service used to provide operations for managing lottery configurations.</param>
+    public LotteryConfigTools(
+        ILotteryConfigService lotteryConfigService)
     {
-        return lotteryConfigService.GetById(id, cancellationToken);
+        _lotteryConfigService = lotteryConfigService;
     }
 
     /// <summary>
@@ -54,21 +39,7 @@ public class LotteryConfigTools(
         LotteryConfig lotteryConfig,
         CancellationToken cancellationToken)
     {
-        return lotteryConfigService.Create(lotteryConfig, cancellationToken);
-    }
-
-    /// <summary>
-    /// Updates an existing lottery configuration.
-    /// </summary>
-    /// <param name="lotteryConfig">The configuration to update.</param>
-    /// <param name="cancellationToken">The cancellation token.</param>
-    [McpServerTool]
-    [Description("Updates an existing lottery configuration.")]
-    public Task<ResultEmpty> Update(
-        LotteryConfig lotteryConfig,
-        CancellationToken cancellationToken)
-    {
-        return lotteryConfigService.Update(lotteryConfig, cancellationToken);
+        return _lotteryConfigService.Create(lotteryConfig, cancellationToken);
     }
 
     /// <summary>
@@ -82,6 +53,46 @@ public class LotteryConfigTools(
         string id,
         CancellationToken cancellationToken)
     {
-        return lotteryConfigService.Delete(id, cancellationToken);
+        return _lotteryConfigService.Delete(id, cancellationToken);
+    }
+
+    /// <summary>
+    /// Retrieves a lottery configuration by its identifier.
+    /// </summary>
+    /// <param name="id">The configuration identifier.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    [McpServerTool]
+    [Description("Retrieves a lottery configuration by its identifier.")]
+    public Task<Result<LotteryConfig>> GetById(
+        string id,
+        CancellationToken cancellationToken)
+    {
+        return _lotteryConfigService.GetById(id, cancellationToken);
+    }
+
+    /// <summary>
+    /// Retrieves all lottery configurations.
+    /// </summary>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    [McpServerTool]
+    [Description("Retrieves all available lottery configurations.")]
+    public Task<Result<IReadOnlyList<LotteryConfig>>> List(
+        CancellationToken cancellationToken)
+    {
+        return _lotteryConfigService.List(cancellationToken);
+    }
+
+    /// <summary>
+    /// Updates an existing lottery configuration.
+    /// </summary>
+    /// <param name="lotteryConfig">The configuration to update.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    [McpServerTool]
+    [Description("Updates an existing lottery configuration.")]
+    public Task<ResultEmpty> Update(
+        LotteryConfig lotteryConfig,
+        CancellationToken cancellationToken)
+    {
+        return _lotteryConfigService.Update(lotteryConfig, cancellationToken);
     }
 }

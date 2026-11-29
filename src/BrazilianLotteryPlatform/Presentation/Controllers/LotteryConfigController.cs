@@ -14,42 +14,18 @@ namespace BrazilianLotteryPlatform.Presentation.Controllers;
 /// </summary>
 [ApiController]
 [Route("api/lottery/config")]
-public class LotteryConfigController(
-    ILotteryConfigService lotteryConfigService) : ControllerBase
+public class LotteryConfigController : ControllerBase
 {
-    /// <summary>
-    /// Retrieves all lottery configurations.
-    /// </summary>
-    /// <param name="cancellationToken">The cancellation token.</param>
-    [HttpGet]
-    [ProducesResponseType(typeof(IReadOnlyList<LotteryConfig>), StatusCodes.Status200OK)]
-    public async Task<IActionResult> GetAll(CancellationToken cancellationToken)
-    {
-        Result<IReadOnlyList<LotteryConfig>> result = await lotteryConfigService.List(cancellationToken);
-
-        return Ok(result.Value);
-    }
+    private readonly ILotteryConfigService _lotteryConfigService;
 
     /// <summary>
-    /// Retrieves a lottery configuration by its identifier.
+    /// Initializes a new instance of the LotteryConfigController class.
     /// </summary>
-    /// <param name="id">The configuration identifier.</param>
-    /// <param name="cancellationToken">The cancellation token.</param>
-    [HttpGet("{id}")]
-    [ProducesResponseType(typeof(LotteryConfig), StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public async Task<IActionResult> GetById(
-        string id,
-        CancellationToken cancellationToken)
+    /// <param name="lotteryConfigService">The service used to provide operations for managing lottery configs.</param>
+    public LotteryConfigController(
+        ILotteryConfigService lotteryConfigService)
     {
-        Result<LotteryConfig> result = await lotteryConfigService.GetById(id, cancellationToken);
-
-        if (!result.IsSuccess)
-        {
-            return StatusCode((int)result.Error.Type, result.Error);
-        }
-
-        return Ok(result.Value);
+        _lotteryConfigService = lotteryConfigService;
     }
 
     /// <summary>
@@ -64,7 +40,7 @@ public class LotteryConfigController(
         [FromBody] LotteryConfig lotteryConfig,
         CancellationToken cancellationToken)
     {
-        ResultEmpty result = await lotteryConfigService.Create(
+        ResultEmpty result = await _lotteryConfigService.Create(
             lotteryConfig, cancellationToken);
 
         if (!result.IsSuccess)
@@ -79,30 +55,6 @@ public class LotteryConfigController(
     }
 
     /// <summary>
-    /// Updates an existing lottery configuration.
-    /// </summary>
-    /// <param name="lotteryConfig">The updated configuration.</param>
-    /// <param name="cancellationToken">The cancellation token.</param>
-    [HttpPut("")]
-    [ProducesResponseType(StatusCodes.Status204NoContent)]
-    [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public async Task<IActionResult> Update(
-        [FromBody] LotteryConfig lotteryConfig,
-        CancellationToken cancellationToken)
-    {
-        ResultEmpty result = await lotteryConfigService.Update(
-            lotteryConfig, cancellationToken);
-
-        if (!result.IsSuccess)
-        {
-            return StatusCode((int)result.Error.Type, result.Error);
-        }
-
-        return NoContent();
-    }
-
-    /// <summary>
     /// Deletes a lottery configuration.
     /// </summary>
     /// <param name="id">The configuration identifier.</param>
@@ -114,7 +66,66 @@ public class LotteryConfigController(
         string id,
         CancellationToken cancellationToken)
     {
-        ResultEmpty result = await lotteryConfigService.Delete(id, cancellationToken);
+        ResultEmpty result = await _lotteryConfigService.Delete(id, cancellationToken);
+
+        if (!result.IsSuccess)
+        {
+            return StatusCode((int)result.Error.Type, result.Error);
+        }
+
+        return NoContent();
+    }
+
+    /// <summary>
+    /// Retrieves a lottery configuration by its identifier.
+    /// </summary>
+    /// <param name="id">The configuration identifier.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    [HttpGet("{id}")]
+    [ProducesResponseType(typeof(LotteryConfig), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> GetById(
+        string id,
+        CancellationToken cancellationToken)
+    {
+        Result<LotteryConfig> result = await _lotteryConfigService.GetById(id, cancellationToken);
+
+        if (!result.IsSuccess)
+        {
+            return StatusCode((int)result.Error.Type, result.Error);
+        }
+
+        return Ok(result.Value);
+    }
+
+    /// <summary>
+    /// Retrieves all lottery configurations.
+    /// </summary>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    [HttpGet]
+    [ProducesResponseType(typeof(IReadOnlyList<LotteryConfig>), StatusCodes.Status200OK)]
+    public async Task<IActionResult> List(CancellationToken cancellationToken)
+    {
+        Result<IReadOnlyList<LotteryConfig>> result = await _lotteryConfigService.List(cancellationToken);
+
+        return Ok(result.Value);
+    }
+
+    /// <summary>
+    /// Updates an existing lottery configuration.
+    /// </summary>
+    /// <param name="lotteryConfig">The updated configuration.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    [HttpPut]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Update(
+        [FromBody] LotteryConfig lotteryConfig,
+        CancellationToken cancellationToken)
+    {
+        ResultEmpty result = await _lotteryConfigService.Update(
+            lotteryConfig, cancellationToken);
 
         if (!result.IsSuccess)
         {

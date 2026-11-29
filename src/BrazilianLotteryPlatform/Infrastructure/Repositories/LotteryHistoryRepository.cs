@@ -78,6 +78,18 @@ public class LotteryHistoryRepository(
     }
 
     /// <inheritdoc />
+    public async Task InsertRange(
+        IEnumerable<LotteryHistory> lotteryHistories,
+        CancellationToken cancellationToken = default)
+    {
+        await context.LotteryHistories.AddRangeAsync(
+            lotteryHistories,
+            cancellationToken);
+
+        await context.SaveChangesAsync(cancellationToken);
+    }
+
+    /// <inheritdoc />
     public async Task Update(
         LotteryHistory lotteryHistory,
         CancellationToken cancellationToken = default)

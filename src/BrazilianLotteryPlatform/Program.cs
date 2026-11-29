@@ -23,7 +23,8 @@ builder.Services
         options.Stateless = true;
     })
     .WithTools<HealthTools>()
-    .WithTools<LotteryConfigTools>();
+    .WithTools<LotteryConfigTools>()
+    .WithTools<LotteryHistoryTools>();
 
 var app = builder.Build();
 
