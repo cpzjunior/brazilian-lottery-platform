@@ -1,10 +1,9 @@
-﻿
-using BrazilianLotteryPlatform.Domain.Entities;
+﻿using BrazilianLotteryPlatform.Domain.Entities;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace BrazilianLotteryPlatform.Application.Repositories.Interfaces;
+namespace BrazilianLotteryPlatform.Application.Interfaces.Repositories;
 
 /// <summary>
 /// Defines persistence operations for lottery configurations.

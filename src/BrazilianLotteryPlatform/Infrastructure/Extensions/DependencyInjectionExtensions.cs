@@ -1,5 +1,5 @@
 ﻿
-using BrazilianLotteryPlatform.Application.Repositories.Interfaces;
+using BrazilianLotteryPlatform.Application.Interfaces.Repositories;
 using BrazilianLotteryPlatform.Infrastructure.Repositories;
 using Microsoft.Extensions.DependencyInjection;
 

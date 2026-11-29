@@ -1,3 +1,4 @@
+using BrazilianLotteryPlatform.Application.Extensions;
 using BrazilianLotteryPlatform.Infrastructure.Extensions;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
@@ -13,6 +14,7 @@ builder.Services.AddOpenApi();
 
 builder.Services.AddDatabase(builder.Configuration);
 builder.Services.AddInfrastructure();
+builder.Services.AddApplication();
 
 var app = builder.Build();
 

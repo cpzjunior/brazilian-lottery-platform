@@ -4,26 +4,27 @@
 
 Uma aplicação .NET 10 para gerenciar dados de loterias brasileiras, gerar jogos e disponibilizar acesso por meio de APIs REST e do Model Context Protocol (MCP).
 
+A plataforma não realiza apostas, não compra bilhetes e não participa de concursos. Seu propósito é disponibilizar dados, calcular distribuições de jogos com base em orçamentos e gerar combinações numéricas.
+
+A geração de jogos não aumenta a probabilidade estatística de uma combinação ser sorteada. Em um sorteio justo, cada combinação possui a mesma probabilidade, e os concursos são eventos independentes: resultados anteriores não influenciam resultados futuros.
+
 ## Endpoints da API REST
 
-### Saúde
+### Health
 
 | Método | Endpoint | Descrição |
 |---|---|---|
-| GET | `/health` | Retorna o status de saúde da aplicação e o timestamp atual em UTC. |
-
-### Tipos de Loteria
-
-| Método | Endpoint | Descrição |
-|---|---|---|
-| GET | `/api/lottery/type` | Recupera os tipos de loteria disponíveis. |
+| GET | `/health` | Retorna o status de health da aplicação e o timestamp atual em UTC. |
 
 ### Configuração de Loteria
 
 | Método | Endpoint | Descrição |
 |---|---|---|
-| GET | `/api/lottery/config/{lotteryType}` | Recupera uma configuração de loteria. |
-| PUT | `/api/lottery/config/{lotteryType}` | Atualiza uma configuração de loteria. |
+| GET | `/api/lottery/config` | Recupera todas as configurações de loteria. |
+| GET | `/api/lottery/config/{id}` | Recupera uma configuração de loteria pelo identificador. |
+| POST | `/api/lottery/config` | Cria uma configuração de loteria. |
+| PUT | `/api/lottery/config/{id}` | Atualiza uma configuração de loteria. |
+| DELETE | `/api/lottery/config/{id}` | Exclui uma configuração de loteria. |
 
 ### Histórico de Loterias
 
@@ -60,3 +61,34 @@ Execute a aplicação a partir da raiz do repositório:
 
 ```bash
 dotnet run --project src/BrazilianLotteryPlatform
+```
+
+A aplicação utiliza o perfil HTTPS configurado no projeto.
+
+## Executando os Testes
+
+Execute os testes a partir da raiz do repositório:
+
+```bash
+dotnet test
+```
+
+## Contribuindo
+
+Contribuições são bem-vindas!
+
+Para contribuir com este projeto:
+
+1. Faça um fork do repositório.
+2. Crie uma branch para suas alterações.
+3. Implemente suas alterações e certifique-se de que o projeto compile corretamente.
+4. Execute os testes existentes e adicione novos testes quando aplicável.
+5. Envie um Pull Request descrevendo suas alterações.
+
+Para reportar bugs, solicitar funcionalidades ou esclarecer dúvidas, abra uma issue.
+
+Ao contribuir, você concorda que suas contribuições serão licenciadas sob a mesma licença deste projeto.
+
+## Licença
+
+Este projeto está licenciado sob a licença MIT.

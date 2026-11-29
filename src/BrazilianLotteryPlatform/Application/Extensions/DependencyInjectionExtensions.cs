@@ -1,0 +1,22 @@
+﻿using BrazilianLotteryPlatform.Application.Interfaces.Services;
+using BrazilianLotteryPlatform.Application.Services;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace BrazilianLotteryPlatform.Application.Extensions;
+
+/// <summary>
+/// Provides extension methods for registering application dependencies.
+/// </summary>
+public static class DependencyInjectionExtensions
+{
+    /// <summary>
+    /// Registers application dependencies.
+    /// </summary>
+    public static IServiceCollection AddApplication(
+        this IServiceCollection services)
+    {
+        services.AddScoped<ILotteryConfigService, LotteryConfigService>();
+
+        return services;
+    }
+}

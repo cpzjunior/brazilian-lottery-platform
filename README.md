@@ -2,7 +2,11 @@
 
 # Brazilian Lottery Platform
 
-A .NET 10 application for managing Brazilian lottery data, generating lottery games, and providing access through REST APIs and the Model Context Protocol (MCP).
+A .NET 10 application for managing Brazilian lottery data, generating games, and providing access through REST APIs and the Model Context Protocol (MCP).
+
+The platform does not place bets, purchase tickets, or participate in lottery draws. Its purpose is to provide data, calculate game distributions based on budgets, and generate number combinations.
+
+Generating games does not increase the statistical probability of a combination being drawn. In a fair lottery draw, every combination has the same probability, and draws are independent events: previous results do not influence future results.
 
 ## REST API Endpoints
 
@@ -10,26 +14,23 @@ A .NET 10 application for managing Brazilian lottery data, generating lottery ga
 
 | Method | Endpoint | Description |
 |---|---|---|
-| GET | `/health` | Returns the application health status and current UTC timestamp. |
-
-### Lottery Types
-
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/api/lottery/type` | Retrieves available lottery types. |
+| GET | `/health` | Returns the application's health status and the current UTC timestamp. |
 
 ### Lottery Configuration
 
 | Method | Endpoint | Description |
 |---|---|---|
-| GET | `/api/lottery/config/{lotteryType}` | Retrieves a lottery configuration. |
-| PUT | `/api/lottery/config/{lotteryType}` | Updates a lottery configuration. |
+| GET | `/api/lottery/config` | Retrieves all lottery configurations. |
+| GET | `/api/lottery/config/{id}` | Retrieves a lottery configuration by its identifier. |
+| POST | `/api/lottery/config` | Creates a lottery configuration. |
+| PUT | `/api/lottery/config/{id}` | Updates a lottery configuration. |
+| DELETE | `/api/lottery/config/{id}` | Deletes a lottery configuration. |
 
 ### Lottery History
 
 | Method | Endpoint | Description |
 |---|---|---|
-| GET | `/api/lottery/history/{lotteryType}` | Retrieves all draw history. |
+| GET | `/api/lottery/history/{lotteryType}` | Retrieves the complete draw history. |
 | GET | `/api/lottery/history/{lotteryType}/{drawId}` | Retrieves a specific draw. |
 | GET | `/api/lottery/history/latest/{lotteryType}` | Retrieves the latest draw. |
 | POST | `/api/lottery/history/{lotteryType}` | Adds or updates draw results. |
@@ -45,14 +46,14 @@ A .NET 10 application for managing Brazilian lottery data, generating lottery ga
 
 | Method | Endpoint | Description |
 |---|---|---|
-| POST | `/api/lottery/game/budget/distribution/{lotteryType}` | Calculates ticket quantities and sizes for a given budget, minimizing the number of physical tickets. Does not generate numbers. |
-| POST | `/api/lottery/game/budget/generate/{lotteryType}` | Calculates ticket distribution and generates the corresponding games. |
+| POST | `/api/lottery/game/budget/distribution/{lotteryType}` | Calculates the quantities and ticket sizes for a given budget, minimizing the number of physical tickets. Does not generate numbers. |
+| POST | `/api/lottery/game/budget/generate/{lotteryType}` | Calculates the ticket distribution and generates the corresponding games. |
 
 ## Model Context Protocol (MCP)
 
-The MCP server exposes lottery functionalities through the `/mcp` endpoint for MCP-compatible clients.
+The MCP server provides lottery functionality through the `/mcp` endpoint for MCP-compatible clients.
 
-The MCP server and REST API share the same application and domain logic.
+The MCP server and the REST API share the same application and domain logic.
 
 ## Running the Application
 
@@ -62,9 +63,11 @@ Run the application from the repository root:
 dotnet run --project src/BrazilianLotteryPlatform
 ```
 
-The application uses the HTTPS launch profile.
+The application uses the HTTPS profile configured in the project.
 
-Run the automated tests:
+## Running Tests
+
+Run the tests from the repository root:
 
 ```bash
 dotnet test
@@ -74,7 +77,7 @@ dotnet test
 
 Contributions are welcome!
 
-If you would like to contribute to this project:
+To contribute to this project:
 
 1. Fork the repository.
 2. Create a branch for your changes.
@@ -88,4 +91,4 @@ By contributing, you agree that your contributions will be licensed under the sa
 
 ## License
 
-This project is licensed under the [MIT License](LICENSE).
+This project is licensed under the MIT License.
