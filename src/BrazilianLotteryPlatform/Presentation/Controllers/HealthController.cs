@@ -1,9 +1,8 @@
-
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using System;
 
-namespace BrazilianLotteryPlatform.Controllers;
+namespace BrazilianLotteryPlatform.Presentation.Controllers;
 
 /// <summary>
 /// Provides endpoints for monitoring the application health.
