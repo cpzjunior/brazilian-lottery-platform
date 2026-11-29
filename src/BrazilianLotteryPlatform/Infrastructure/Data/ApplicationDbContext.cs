@@ -16,6 +16,12 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
     /// </summary>
     public DbSet<LotteryConfig> LotteryConfigs => Set<LotteryConfig>();
 
+
+    /// <summary>
+    /// Gets the lottery histories.
+    /// </summary>
+    public DbSet<LotteryHistory> LotteryHistories => Set<LotteryHistory>();
+
     /// <summary>
     /// Applies entity configurations.
     /// </summary>

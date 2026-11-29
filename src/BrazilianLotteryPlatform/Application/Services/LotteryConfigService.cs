@@ -70,7 +70,7 @@ public class LotteryConfigService : ILotteryConfigService
                 _errorInfoResolver.Resolve(ErrorCode.Conflict.ToString()));
         }
 
-        await _lotteryConfigRepository.Add(lotteryConfig, cancellationToken);
+        await _lotteryConfigRepository.Insert(lotteryConfig, cancellationToken);
 
         return ResultEmpty.Success();
     }

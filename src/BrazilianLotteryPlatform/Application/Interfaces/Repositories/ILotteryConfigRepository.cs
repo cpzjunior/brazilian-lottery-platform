@@ -11,9 +11,10 @@ namespace BrazilianLotteryPlatform.Application.Interfaces.Repositories;
 public interface ILotteryConfigRepository
 {
     /// <summary>
-    /// Retrieves all lottery configurations.
+    /// Deletes a lottery configuration.
     /// </summary>
-    Task<IReadOnlyList<LotteryConfig>> List(
+    Task Delete(
+        string id,
         CancellationToken cancellationToken = default);
 
     /// <summary>
@@ -24,10 +25,16 @@ public interface ILotteryConfigRepository
         CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// Adds a lottery configuration.
+    /// Inserts a lottery configuration.
     /// </summary>
-    Task Add(
+    Task Insert(
         LotteryConfig lotteryConfig,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Retrieves all lottery configurations.
+    /// </summary>
+    Task<IReadOnlyList<LotteryConfig>> List(
         CancellationToken cancellationToken = default);
 
     /// <summary>
@@ -35,12 +42,5 @@ public interface ILotteryConfigRepository
     /// </summary>
     Task Update(
         LotteryConfig lotteryConfig,
-        CancellationToken cancellationToken = default);
-
-    /// <summary>
-    /// Deletes a lottery configuration.
-    /// </summary>
-    Task Delete(
-        string id,
         CancellationToken cancellationToken = default);
 }

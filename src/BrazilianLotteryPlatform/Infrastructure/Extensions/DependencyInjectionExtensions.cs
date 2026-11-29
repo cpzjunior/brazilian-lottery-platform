@@ -16,7 +16,8 @@ public static class DependencyInjectionExtensions
     public static IServiceCollection AddInfrastructure(
         this IServiceCollection services)
     {
-        services.AddScoped<ILotteryConfigRepository, LotteryConfigRepository>();
+        services.AddScoped<ILotteryConfigRepository, LotteryConfigRepository>()
+            .AddScoped<ILotteryHistoryRepository, LotteryHistoryRepository>();
 
         return services;
     }

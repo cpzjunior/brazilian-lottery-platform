@@ -35,7 +35,7 @@ public class LotteryConfigRepository(ApplicationDbContext context)
     }
 
     /// <inheritdoc />
-    public async Task Add(
+    public async Task Insert(
         LotteryConfig lotteryConfig,
         CancellationToken cancellationToken = default)
     {
