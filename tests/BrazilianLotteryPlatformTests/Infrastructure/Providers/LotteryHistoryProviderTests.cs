@@ -148,7 +148,8 @@ public class LotteryHistoryProviderTests
         public string? RequestPath { get; private set; }
 
         public Func<HttpRequestMessage, CancellationToken, Task<HttpResponseMessage>>?
-            ResponseFactory { get; set; }
+            ResponseFactory
+        { get; set; }
 
         protected override Task<HttpResponseMessage> SendAsync(
             HttpRequestMessage request,

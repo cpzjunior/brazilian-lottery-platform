@@ -38,8 +38,17 @@ public static class LotteryScoreHelper
 
         List<double> blendedValues = list
             .Select(frequency =>
-                lambda * frequency.LocalFrequency +
-                lambdaComplement * frequency.GlobalFrequency)
+            {
+                double local = double.IsFinite(frequency.LocalFrequency)
+                    ? frequency.LocalFrequency
+                    : 0;
+                double global = double.IsFinite(frequency.GlobalFrequency)
+                    ? frequency.GlobalFrequency
+                    : 0;
+
+                double value = lambda * local + lambdaComplement * global;
+                return double.IsFinite(value) ? value : 0;
+            })
             .ToList();
 
         double mean = blendedValues.Average();
@@ -64,29 +73,40 @@ public static class LotteryScoreHelper
 
                 double shiftedZScore = Math.Max(zScore + shift, 0.001);
 
-                double gapRatio = frequency.AverageGap > 0
+                double gapRatio = frequency.AverageGap > 0 &&
+                                  double.IsFinite(frequency.AverageGap) &&
+                                  double.IsFinite(frequency.CurrentGap)
                     ? frequency.CurrentGap / frequency.AverageGap
                     : 0;
 
-                double logGap = Math.Pow(
-                    Math.Log(gapRatio + gapEpsilon),
-                    beta);
+                double gapArgument = gapRatio + gapEpsilon;
+                double logGap = gapArgument > 0 &&
+                                double.IsFinite(gapArgument)
+                    ? Math.Pow(Math.Log(gapArgument), beta)
+                    : 0;
 
-                double conditional = Math.Pow(
-                    Math.Max(frequency.ConditionalProbability, 0.001),
-                    gamma);
+                if (!double.IsFinite(logGap))
+                    logGap = 0;
 
-                double markov = Math.Pow(
-                    Math.Max(frequency.MarkovProbability, 0.001),
-                    delta);
+                double conditionalProbability = double.IsFinite(frequency.ConditionalProbability)
+                    ? Math.Max(frequency.ConditionalProbability, 0.001)
+                    : 0.001;
 
-                double score = Math.Round(
-                    Math.Pow(shiftedZScore, alpha) *
-                    logGap *
-                    conditional *
-                    markov,
-                    8,
-                    MidpointRounding.AwayFromZero);
+                double markovProbability = double.IsFinite(frequency.MarkovProbability)
+                    ? Math.Max(frequency.MarkovProbability, 0.001)
+                    : 0.001;
+
+                double conditional = Math.Pow(conditionalProbability, gamma);
+                double markov = Math.Pow(markovProbability, delta);
+
+                double rawScore = Math.Pow(shiftedZScore, alpha) *
+                                  logGap *
+                                  conditional *
+                                  markov;
+
+                double score = double.IsFinite(rawScore)
+                    ? Math.Round(rawScore, 8, MidpointRounding.AwayFromZero)
+                    : 0;
 
                 return new NumberScore
                 {

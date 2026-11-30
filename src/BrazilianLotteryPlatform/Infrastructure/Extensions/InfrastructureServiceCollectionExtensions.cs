@@ -10,6 +10,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using System;
 using System.Net.Http;
+using LoggingOptions = BrazilianLotteryPlatform.Infrastructure.Configuration.Options.LoggingOptions;
 
 namespace BrazilianLotteryPlatform.Infrastructure.Extensions;
 
@@ -27,6 +28,9 @@ public static class InfrastructureServiceCollectionExtensions
         this IServiceCollection services,
         IConfiguration configuration)
     {
+        services.Configure<LoggingOptions>(
+            configuration.GetSection("Logging:RequestResponse"));
+
         services.Configure<DatabaseOptions>(
             configuration.GetSection("Database"));
 

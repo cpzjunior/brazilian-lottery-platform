@@ -1,5 +1,6 @@
 using BrazilianLotteryPlatform.Application.Extensions;
 using BrazilianLotteryPlatform.Infrastructure.Extensions;
+using BrazilianLotteryPlatform.Infrastructure.Logging;
 using BrazilianLotteryPlatform.Presentation.Mcp.Tools;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
@@ -28,6 +29,8 @@ builder.Services
     .WithTools<LotteryOptimizationTools>();
 
 WebApplication app = builder.Build();
+
+app.UseMiddleware<LoggingMiddleware>();
 
 app.MapMcp("/mcp");
 
