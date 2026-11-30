@@ -1,5 +1,4 @@
-﻿
-using BrazilianLotteryPlatform.Application.Interfaces.Repositories;
+﻿using BrazilianLotteryPlatform.Application.Interfaces.Repositories;
 using BrazilianLotteryPlatform.Domain.Entities;
 using BrazilianLotteryPlatform.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
@@ -15,24 +14,30 @@ namespace BrazilianLotteryPlatform.Infrastructure.Repositories;
 /// </summary>
 public class LotteryConfigRepository : ILotteryConfigRepository
 {
-    private readonly ApplicationDbContext context;
+    private readonly ApplicationDbContext _applicationDbContext;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="LotteryConfigRepository"/> class.
     /// </summary>
-    /// <param name="context">The database context used to access lottery configuration data.</param>
-    public LotteryConfigRepository(ApplicationDbContext context)
+    /// <param name="applicationDbContext">The database context used to access lottery configuration data.</param>
+    public LotteryConfigRepository(ApplicationDbContext applicationDbContext)
     {
-        this.context = context ?? throw new ArgumentNullException(nameof(context));
+        _applicationDbContext = applicationDbContext ?? throw new ArgumentNullException(nameof(applicationDbContext));
     }
 
     /// <inheritdoc />
-    public async Task<IReadOnlyList<LotteryConfig>> List(
+    public async Task Delete(
+        string id,
         CancellationToken cancellationToken = default)
     {
-        return await context.LotteryConfigs
-            .AsNoTracking()
-            .ToListAsync(cancellationToken);
+        LotteryConfig lotteryConfig = await _applicationDbContext.LotteryConfigs
+            .FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
+
+        if (lotteryConfig is null)
+            return;
+
+        _applicationDbContext.LotteryConfigs.Remove(lotteryConfig);
+        await _applicationDbContext.SaveChangesAsync(cancellationToken);
     }
 
     /// <inheritdoc />
@@ -40,7 +45,7 @@ public class LotteryConfigRepository : ILotteryConfigRepository
         string id,
         CancellationToken cancellationToken = default)
     {
-        return await context.LotteryConfigs
+        return await _applicationDbContext.LotteryConfigs
             .AsNoTracking()
             .FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
     }
@@ -50,8 +55,17 @@ public class LotteryConfigRepository : ILotteryConfigRepository
         LotteryConfig lotteryConfig,
         CancellationToken cancellationToken = default)
     {
-        await context.LotteryConfigs.AddAsync(lotteryConfig, cancellationToken);
-        await context.SaveChangesAsync(cancellationToken);
+        await _applicationDbContext.LotteryConfigs.AddAsync(lotteryConfig, cancellationToken);
+        await _applicationDbContext.SaveChangesAsync(cancellationToken);
+    }
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<LotteryConfig>> List(
+        CancellationToken cancellationToken = default)
+    {
+        return await _applicationDbContext.LotteryConfigs
+            .AsNoTracking()
+            .ToListAsync(cancellationToken);
     }
 
     /// <inheritdoc />
@@ -59,22 +73,11 @@ public class LotteryConfigRepository : ILotteryConfigRepository
         LotteryConfig lotteryConfig,
         CancellationToken cancellationToken = default)
     {
-        context.LotteryConfigs.Update(lotteryConfig);
-        await context.SaveChangesAsync(cancellationToken);
-    }
+        LotteryConfig existing = await _applicationDbContext.LotteryConfigs
+            .FirstOrDefaultAsync(x => x.Id == lotteryConfig.Id, cancellationToken)
+            ?? throw new InvalidOperationException("Lottery configuration was not found.");
 
-    /// <inheritdoc />
-    public async Task Delete(
-        string id,
-        CancellationToken cancellationToken = default)
-    {
-        LotteryConfig lotteryConfig = await context.LotteryConfigs
-            .FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
-
-        if (lotteryConfig is null)
-            return;
-
-        context.LotteryConfigs.Remove(lotteryConfig);
-        await context.SaveChangesAsync(cancellationToken);
+        _applicationDbContext.Entry(existing).CurrentValues.SetValues(lotteryConfig);
+        await _applicationDbContext.SaveChangesAsync(cancellationToken);
     }
 }

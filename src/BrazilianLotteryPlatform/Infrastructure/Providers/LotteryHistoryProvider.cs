@@ -1,7 +1,6 @@
 ﻿using BrazilianLotteryPlatform.Application.Interfaces.Providers;
 using BrazilianLotteryPlatform.Domain.Entities;
 using BrazilianLotteryPlatform.Infrastructure.Configuration.Options;
-using CsvHelper;
 using Microsoft.Extensions.Options;
 using System;
 using System.Collections.Generic;
@@ -30,7 +29,7 @@ public class LotteryHistoryProvider : ILotteryHistoryProvider
         IOptions<LotteryHistoryProviderOptions> options)
     {
         _httpClient = httpClient ?? throw new ArgumentNullException(nameof(httpClient));
-        _options = options.Value ?? throw new ArgumentNullException(nameof(options));
+        _options = options?.Value ?? throw new ArgumentNullException(nameof(options));
     }
 
     /// <summary>
@@ -59,20 +58,41 @@ public class LotteryHistoryProvider : ILotteryHistoryProvider
         await using Stream stream = await response.Content.ReadAsStreamAsync(
             cancellationToken);
 
-        using StreamReader reader = new(stream);
-        using CsvReader csv = CsvReader.Create(reader);
-
-        csv.Read();
-        csv.ReadHeader();
-
         List<LotteryHistory> history = [];
+        using StreamReader reader = new(stream);
 
-        while (csv.Read())
+        string headerLine = await reader.ReadLineAsync(cancellationToken);
+        if (headerLine is null)
+            return history;
+
+        string[] headers = ParseCsvLine(headerLine)
+            .Select(header => header.Trim().TrimStart('\uFEFF'))
+            .ToArray();
+
+        int drawIndex = Array.FindIndex(
+            headers,
+            header => header.Equals(
+                _options.DrawColumn,
+                StringComparison.OrdinalIgnoreCase));
+        int numbersIndex = Array.FindIndex(
+            headers,
+            header => header.Equals(
+                _options.NumbersColumn,
+                StringComparison.OrdinalIgnoreCase));
+
+        if (drawIndex < 0 || numbersIndex < 0)
+            return history;
+
+        while (await reader.ReadLineAsync(cancellationToken) is { } line)
         {
-            int draw = csv.Parse<int>(_options.DrawColumn);
+            string[] fields = ParseCsvLine(line);
+            if (drawIndex >= fields.Length)
+                continue;
 
-            string numbersField = csv.GetString(_options.NumbersColumn)
-                ?? string.Empty;
+            int draw = int.Parse(fields[drawIndex], CultureInfo.InvariantCulture);
+            string numbersField = numbersIndex < fields.Length
+                ? fields[numbersIndex]
+                : string.Empty;
 
             HashSet<int> numbers = numbersField
                 .Split(' ', StringSplitOptions.RemoveEmptyEntries)
@@ -90,5 +110,42 @@ public class LotteryHistoryProvider : ILotteryHistoryProvider
         }
 
         return history;
+    }
+
+    private static string[] ParseCsvLine(string line)
+    {
+        List<string> fields = [];
+        System.Text.StringBuilder field = new();
+        bool insideQuotes = false;
+
+        for (int index = 0; index < line.Length; index++)
+        {
+            char character = line[index];
+
+            if (character == '"')
+            {
+                if (insideQuotes && index + 1 < line.Length && line[index + 1] == '"')
+                {
+                    field.Append('"');
+                    index++;
+                }
+                else
+                {
+                    insideQuotes = !insideQuotes;
+                }
+            }
+            else if (character == ',' && !insideQuotes)
+            {
+                fields.Add(field.ToString());
+                field.Clear();
+            }
+            else
+            {
+                field.Append(character);
+            }
+        }
+
+        fields.Add(field.ToString());
+        return fields.ToArray();
     }
 }

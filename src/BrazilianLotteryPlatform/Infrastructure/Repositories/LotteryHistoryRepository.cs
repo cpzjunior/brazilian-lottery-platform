@@ -16,16 +16,16 @@ namespace BrazilianLotteryPlatform.Infrastructure.Repositories;
 /// </summary>
 public class LotteryHistoryRepository : ILotteryHistoryRepository
 {
-    private readonly ApplicationDbContext context;
+    private readonly ApplicationDbContext _applicationDbContext;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="LotteryHistoryRepository"/> class.
     /// </summary>
-    /// <param name="context">The database context used to access lottery history data.</param>
+    /// <param name="applicationDbContext">The database context used to access lottery history data.</param>
     public LotteryHistoryRepository(
-        ApplicationDbContext context)
+        ApplicationDbContext applicationDbContext)
     {
-        this.context = context ?? throw new ArgumentNullException(nameof(context));
+        _applicationDbContext = applicationDbContext ?? throw new ArgumentNullException(nameof(applicationDbContext));
     }
 
     /// <inheritdoc />
@@ -34,14 +34,16 @@ public class LotteryHistoryRepository : ILotteryHistoryRepository
         int draw,
         CancellationToken cancellationToken = default)
     {
-        LotteryHistory lotteryHistory = await context.LotteryHistories
+        LotteryHistory lotteryHistory = await _applicationDbContext.LotteryHistories
             .FindAsync([lotteryConfigId, draw], cancellationToken);
 
         if (lotteryHistory is null)
+        {
             return;
+        }
 
-        context.LotteryHistories.Remove(lotteryHistory);
-        await context.SaveChangesAsync(cancellationToken);
+        _applicationDbContext.LotteryHistories.Remove(lotteryHistory);
+        await _applicationDbContext.SaveChangesAsync(cancellationToken);
     }
 
     /// <inheritdoc />
@@ -49,7 +51,7 @@ public class LotteryHistoryRepository : ILotteryHistoryRepository
         string lotteryConfigId,
         CancellationToken cancellationToken = default)
     {
-        return await context.LotteryHistories
+        return await _applicationDbContext.LotteryHistories
             .AsNoTracking()
             .Where(x => x.LotteryConfigId == lotteryConfigId)
             .OrderByDescending(x => x.Draw)
@@ -62,7 +64,7 @@ public class LotteryHistoryRepository : ILotteryHistoryRepository
         int draw,
         CancellationToken cancellationToken = default)
     {
-        return await context.LotteryHistories
+        return await _applicationDbContext.LotteryHistories
             .AsNoTracking()
             .FirstOrDefaultAsync(
                 x => x.LotteryConfigId == lotteryConfigId && x.Draw == draw,
@@ -74,7 +76,7 @@ public class LotteryHistoryRepository : ILotteryHistoryRepository
         string lotteryConfigId,
         CancellationToken cancellationToken = default)
     {
-        return await context.LotteryHistories
+        return await _applicationDbContext.LotteryHistories
             .AsNoTracking()
             .Where(x => x.LotteryConfigId == lotteryConfigId)
             .OrderByDescending(x => x.Draw)
@@ -86,8 +88,8 @@ public class LotteryHistoryRepository : ILotteryHistoryRepository
         LotteryHistory lotteryHistory,
         CancellationToken cancellationToken = default)
     {
-        await context.LotteryHistories.AddAsync(lotteryHistory, cancellationToken);
-        await context.SaveChangesAsync(cancellationToken);
+        await _applicationDbContext.LotteryHistories.AddAsync(lotteryHistory, cancellationToken);
+        await _applicationDbContext.SaveChangesAsync(cancellationToken);
     }
 
     /// <inheritdoc />
@@ -95,19 +97,26 @@ public class LotteryHistoryRepository : ILotteryHistoryRepository
         IEnumerable<LotteryHistory> lotteryHistories,
         CancellationToken cancellationToken = default)
     {
+        ArgumentNullException.ThrowIfNull(lotteryHistories);
+
+        if (!lotteryHistories.Any())
+        {
+            return;
+        }
+
         string lotteryConfigId = lotteryHistories.First().LotteryConfigId;
 
-        await using IDbContextTransaction transaction = await context.Database.BeginTransactionAsync(
+        await using IDbContextTransaction transaction = await _applicationDbContext.Database.BeginTransactionAsync(
             cancellationToken);
 
-        await context.LotteryHistories
+        await _applicationDbContext.LotteryHistories
             .Where(x => x.LotteryConfigId == lotteryConfigId)
             .ExecuteDeleteAsync(cancellationToken);
 
-        await context.LotteryHistories.AddRangeAsync(
+        await _applicationDbContext.LotteryHistories.AddRangeAsync(
             lotteryHistories, cancellationToken);
 
-        await context.SaveChangesAsync(cancellationToken);
+        await _applicationDbContext.SaveChangesAsync(cancellationToken);
 
         await transaction.CommitAsync(cancellationToken);
     }
@@ -117,7 +126,14 @@ public class LotteryHistoryRepository : ILotteryHistoryRepository
         LotteryHistory lotteryHistory,
         CancellationToken cancellationToken = default)
     {
-        context.LotteryHistories.Update(lotteryHistory);
-        await context.SaveChangesAsync(cancellationToken);
+        LotteryHistory existing = await _applicationDbContext.LotteryHistories
+            .FirstOrDefaultAsync(
+                x => x.LotteryConfigId == lotteryHistory.LotteryConfigId
+                    && x.Draw == lotteryHistory.Draw,
+                cancellationToken)
+            ?? throw new InvalidOperationException("Lottery history entry was not found.");
+
+        _applicationDbContext.Entry(existing).CurrentValues.SetValues(lotteryHistory);
+        await _applicationDbContext.SaveChangesAsync(cancellationToken);
     }
 }
