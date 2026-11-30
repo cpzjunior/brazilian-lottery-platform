@@ -1,7 +1,7 @@
 
 @baseUrl = https://localhost:7068
-@testConfigId = TestMegaSena
-@lotteryConfigId = MegaSena
+@testConfigId = TestLottery
+@lotteryConfigId = mega-sena
 @draw = 1
 
 ###############################################################################
@@ -33,7 +33,7 @@ Content-Type: application/json
 
 {
   "id": "{{testConfigId}}",
-  "name": "Test Mega-Sena",
+  "name": "Test Lottery",
   "minNumbersPerGame": 6,
   "maxNumbersPerGame": 20,
   "minValue": 1,
@@ -68,7 +68,7 @@ Content-Type: application/json
 
 {
   "id": "{{testConfigId}}",
-  "name": "Test Mega-Sena Updated",
+  "name": "Test Lottery Updated",
   "minNumbersPerGame": 6,
   "maxNumbersPerGame": 20,
   "minValue": 1,
