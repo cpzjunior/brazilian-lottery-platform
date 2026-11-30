@@ -4,12 +4,13 @@ using BrazilianLotteryPlatform.Application.Common.Results;
 using BrazilianLotteryPlatform.Application.Contracts.Requests;
 using BrazilianLotteryPlatform.Application.Contracts.Responses;
 using BrazilianLotteryPlatform.Application.Helpers;
+using BrazilianLotteryPlatform.Application.Interfaces.Providers;
 using BrazilianLotteryPlatform.Application.Interfaces.Repositories;
 using BrazilianLotteryPlatform.Application.Interfaces.Resolvers;
 using BrazilianLotteryPlatform.Application.Interfaces.Services;
 using BrazilianLotteryPlatform.Domain.Entities;
+using BrazilianLotteryPlatform.Domain.Helpers;
 using BrazilianLotteryPlatform.Domain.ValueObjects;
-using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
@@ -24,18 +25,26 @@ public class LotteryGameService : ILotteryGameService
 {
     private readonly IErrorInfoResolver _errorInfoResolver;
     private readonly ILotteryConfigRepository _lotteryConfigRepository;
+    private readonly ILotteryHistoryRepository _lotteryHistoryRepository;
+    private readonly ILotteryHistoryProvider _lotteryHistoryProvider;
 
     /// <summary>
     /// Initializes a new instance of the LotteryGameService class.
     /// </summary>
     /// <param name="errorInfoResolver">The resolver used to resolve application errors.</param>
     /// <param name="lotteryConfigRepository">The repository used to access lottery configurations.</param>
+    /// <param name="lotteryHistoryRepository">The repository used to access lottery history.</param>
+    /// <param name="lotteryHistoryProvider">The provider used to import lottery history.</param>
     public LotteryGameService(
         IErrorInfoResolver errorInfoResolver,
-        ILotteryConfigRepository lotteryConfigRepository)
+        ILotteryConfigRepository lotteryConfigRepository,
+        ILotteryHistoryRepository lotteryHistoryRepository,
+        ILotteryHistoryProvider lotteryHistoryProvider)
     {
         _errorInfoResolver = errorInfoResolver;
         _lotteryConfigRepository = lotteryConfigRepository;
+        _lotteryHistoryRepository = lotteryHistoryRepository;
+        _lotteryHistoryProvider = lotteryHistoryProvider;
     }
 
     /// <inheritdoc />
@@ -80,9 +89,7 @@ public class LotteryGameService : ILotteryGameService
             int quantity = (int)(remainingBudget / price.Price);
 
             if (quantity == 0)
-            {
                 continue;
-            }
 
             decimal subtotal = quantity * price.Price;
 
@@ -110,7 +117,6 @@ public class LotteryGameService : ILotteryGameService
             });
     }
 
-
     /// <inheritdoc />
     public async Task<Result<IReadOnlyList<LotteryGameResponse>>> Generate(
         string lotteryConfigId,
@@ -127,9 +133,10 @@ public class LotteryGameService : ILotteryGameService
                 _errorInfoResolver.Resolve(ErrorCode.NotFound.ToString()));
         }
 
-        IReadOnlyList<LotteryGameResponse> games = GenerateGames(
+        IReadOnlyList<LotteryGameResponse> games = await GenerateGames(
             lotteryConfig,
-            requests);
+            requests,
+            cancellationToken);
 
         return Result<IReadOnlyList<LotteryGameResponse>>.Success(games);
     }
@@ -172,9 +179,10 @@ public class LotteryGameService : ILotteryGameService
             })
             .ToList();
 
-        IReadOnlyList<LotteryGameResponse> games = GenerateGames(
+        IReadOnlyList<LotteryGameResponse> games = await GenerateGames(
             lotteryConfig,
-            requests);
+            requests,
+            cancellationToken);
 
         return Result<LotteryBudgetGameResultResponse>.Success(
             new LotteryBudgetGameResultResponse
@@ -185,44 +193,97 @@ public class LotteryGameService : ILotteryGameService
     }
 
     /// <summary>
-    /// Generates lottery games for the specified requests.
+    /// Generates lottery games using historical frequency and scoring data.
     /// </summary>
     /// <param name="lotteryConfig">The lottery configuration.</param>
     /// <param name="requests">The requested game groups.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The generated lottery games.</returns>
-    private static IReadOnlyList<LotteryGameResponse> GenerateGames(
+    private async Task<IReadOnlyList<LotteryGameResponse>> GenerateGames(
         LotteryConfig lotteryConfig,
-        IReadOnlyList<LotteryGameRequest> requests)
+        IReadOnlyList<LotteryGameRequest> requests,
+        CancellationToken cancellationToken)
     {
+        List<LotteryGameRequest> validRequests = requests
+            .Where(request =>
+                request.Quantity > 0 &&
+                request.Numbers >= lotteryConfig.MinNumbersPerGame &&
+                request.Numbers <= lotteryConfig.MaxNumbersPerGame)
+            .ToList();
+
+        if (validRequests.Count == 0)
+            return [];
+
+        IReadOnlyList<LotteryHistory> history =
+            await GetHistory(lotteryConfig, cancellationToken);
+
+        if (history.Count == 0)
+            return [];
+
+        IReadOnlyList<FrequencyData> frequencies =
+            LotteryFrequencyHelper.CalculateFrequencies(
+                lotteryConfig,
+                history);
+
+        IReadOnlyList<NumberScore> scores =
+            LotteryScoreHelper.CalculateScores(
+                lotteryConfig,
+                frequencies);
+
         List<LotteryGameResponse> games = [];
 
-        foreach (LotteryGameRequest request in requests)
+        foreach (LotteryGameRequest request in validRequests)
         {
-            for (int i = 0; i < request.Quantity; i++)
+            IReadOnlyList<HashSet<int>> generatedGames =
+                LotteryNumberHelper.GenerateLotteryNumbers(
+                    lotteryConfig,
+                    history,
+                    scores,
+                    request.Quantity,
+                    request.Numbers);
+
+            foreach (HashSet<int> numbers in generatedGames)
             {
-                List<int> numbers = Enumerable
-                    .Range(lotteryConfig.MinValue,
-                        lotteryConfig.MaxValue - lotteryConfig.MinValue + 1)
-                    .ToList();
-
-                for (int j = 0; j < request.Numbers; j++)
-                {
-                    int randomIndex = Random.Shared.Next(j, numbers.Count);
-
-                    (numbers[j], numbers[randomIndex]) =
-                        (numbers[randomIndex], numbers[j]);
-                }
-
                 games.Add(new LotteryGameResponse
                 {
-                    Numbers = numbers
-                        .Take(request.Numbers)
-                        .Order()
-                        .ToList()
+                    Numbers = numbers.Order().ToList()
                 });
             }
         }
 
         return games;
+    }
+
+    /// <summary>
+    /// Retrieves lottery history and imports it when no records are available.
+    /// </summary>
+    /// <param name="lotteryConfig">The lottery configuration.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The available lottery history.</returns>
+    private async Task<IReadOnlyList<LotteryHistory>> GetHistory(
+        LotteryConfig lotteryConfig,
+        CancellationToken cancellationToken)
+    {
+        IReadOnlyList<LotteryHistory> history =
+            await _lotteryHistoryRepository.List(
+                lotteryConfig.Id,
+                cancellationToken);
+
+        if (history.Count > 0)
+            return history;
+
+        IReadOnlyList<LotteryHistory> importedHistory =
+            await _lotteryHistoryProvider.Import(
+                lotteryConfig,
+                cancellationToken);
+
+        if (importedHistory.Count == 0)
+            return [];
+
+        await _lotteryHistoryRepository.InsertRange(
+            importedHistory,
+            cancellationToken);
+
+        return importedHistory;
     }
 }
