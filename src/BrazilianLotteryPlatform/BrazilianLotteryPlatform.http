@@ -1,88 +1,186 @@
+
 @baseUrl = https://localhost:7068
-@lotteryConfigId = mega-sena
-@historyDraw = 999999999
-@missingConfigId = does-not-exist
+@testConfigId = TestMegaSena
+@lotteryConfigId = MegaSena
+@draw = 1
+
+###############################################################################
+# HEALTH
+###############################################################################
 
 ### Check application health
 GET {{baseUrl}}/health
+Accept: application/json
 
-### List lottery configurations
+
+###############################################################################
+# LOTTERY CONFIGURATION
+###############################################################################
+
+### List all lottery configurations
 GET {{baseUrl}}/api/lottery/config
+Accept: application/json
 
-### Get a lottery configuration
+
+### Get Mega-Sena configuration
 GET {{baseUrl}}/api/lottery/config/{{lotteryConfigId}}
+Accept: application/json
 
-### Get a lottery configuration that does not exist
-GET {{baseUrl}}/api/lottery/config/{{missingConfigId}}
 
-### Create a lottery configuration
+### Create test lottery configuration
 POST {{baseUrl}}/api/lottery/config
 Content-Type: application/json
 
 {
-  "id": "http-example-config",
-  "name": "HTTP Example Lottery",
+  "id": "{{testConfigId}}",
+  "name": "Test Mega-Sena",
   "minNumbersPerGame": 6,
   "maxNumbersPerGame": 20,
   "minValue": 1,
   "maxValue": 60,
-  "basePrice": 6.00,
-  "minBins": 4,
-  "maxBins": 5,
+  "basePrice": 6,
+  "minBins": 3,
+  "maxBins": 6,
   "minParity": 2,
   "maxParity": 4,
   "minRepetition": 0,
-  "maxRepetition": 1,
-  "minSum": 143,
-  "maxSum": 223,
-  "recentWindowSize": 296,
-  "lambda": 0.76,
-  "alpha": 1.6,
-  "beta": 1.4,
-  "gamma": 1.3,
-  "gapEpsilon": 1.2,
+  "maxRepetition": 6,
+  "minSum": 100,
+  "maxSum": 300,
+  "recentWindowSize": 100,
+  "lambda": 0.5,
+  "alpha": 1.0,
+  "beta": 1.0,
+  "gamma": 1.0,
+  "gapEpsilon": 0.001,
   "delta": 1.0
 }
 
-### Update a lottery configuration
+
+### Get test lottery configuration
+GET {{baseUrl}}/api/lottery/config/{{testConfigId}}
+Accept: application/json
+
+
+### Update test lottery configuration
 PUT {{baseUrl}}/api/lottery/config
 Content-Type: application/json
 
 {
-  "id": "{{lotteryConfigId}}",
-  "name": "Mega-Sena",
+  "id": "{{testConfigId}}",
+  "name": "Test Mega-Sena Updated",
   "minNumbersPerGame": 6,
   "maxNumbersPerGame": 20,
   "minValue": 1,
   "maxValue": 60,
-  "basePrice": 6.00,
-  "minBins": 4,
-  "maxBins": 5,
+  "basePrice": 6,
+  "minBins": 3,
+  "maxBins": 6,
   "minParity": 2,
   "maxParity": 4,
   "minRepetition": 0,
-  "maxRepetition": 1,
-  "minSum": 143,
-  "maxSum": 223,
-  "recentWindowSize": 296,
-  "lambda": 0.76,
-  "alpha": 1.6,
-  "beta": 1.4,
-  "gamma": 1.3,
-  "gapEpsilon": 1.2,
+  "maxRepetition": 6,
+  "minSum": 100,
+  "maxSum": 300,
+  "recentWindowSize": 100,
+  "lambda": 0.5,
+  "alpha": 1.0,
+  "beta": 1.0,
+  "gamma": 1.0,
+  "gapEpsilon": 0.001,
   "delta": 1.0
 }
 
-### Delete the example lottery configuration
-DELETE {{baseUrl}}/api/lottery/config/http-example-config
 
-### Calculate a ticket distribution for a budget
-POST {{baseUrl}}/api/lottery/game/budget/distribution/{{lotteryConfigId}}
+### Delete test lottery configuration
+DELETE {{baseUrl}}/api/lottery/config/{{testConfigId}}
+
+
+### Get non-existing configuration (expected: 404)
+GET {{baseUrl}}/api/lottery/config/NonExistingLottery
+Accept: application/json
+
+
+###############################################################################
+# LOTTERY HISTORY
+###############################################################################
+
+### Get all Mega-Sena historical draws
+GET {{baseUrl}}/api/lottery/history/{{lotteryConfigId}}
+Accept: application/json
+
+
+### Get a specific draw
+GET {{baseUrl}}/api/lottery/history/{{lotteryConfigId}}/{{draw}}
+Accept: application/json
+
+
+### Get latest draw
+GET {{baseUrl}}/api/lottery/history/{{lotteryConfigId}}/latest
+Accept: application/json
+
+
+### Add a historical draw
+POST {{baseUrl}}/api/lottery/history/{{testConfigId}}
 Content-Type: application/json
 
-250.00
+{
+  "draw": 1,
+  "numbers": [4, 12, 23, 31, 45, 58]
+}
 
-### Generate lottery games by requested game groups
+
+### Update a historical draw
+PUT {{baseUrl}}/api/lottery/history/{{testConfigId}}
+Content-Type: application/json
+
+{
+  "draw": 1,
+  "numbers": [5, 13, 24, 32, 46, 59]
+}
+
+
+### Get the inserted historical draw
+GET {{baseUrl}}/api/lottery/history/{{testConfigId}}/1
+Accept: application/json
+
+
+### Delete a historical draw
+DELETE {{baseUrl}}/api/lottery/history/{{testConfigId}}/1
+
+
+### Import and replace the entire Mega-Sena history
+# WARNING: This operation replaces all locally stored Mega-Sena history.
+POST {{baseUrl}}/api/lottery/history/{{lotteryConfigId}}/import
+
+
+### Get history after import
+GET {{baseUrl}}/api/lottery/history/{{lotteryConfigId}}
+Accept: application/json
+
+
+### Get history for non-existing configuration (expected: 404)
+GET {{baseUrl}}/api/lottery/history/NonExistingLottery
+Accept: application/json
+
+
+###############################################################################
+# LOTTERY GAME GENERATION
+###############################################################################
+
+### Generate three games with six numbers
+POST {{baseUrl}}/api/lottery/game/generate/{{lotteryConfigId}}
+Content-Type: application/json
+
+[
+  {
+    "numbers": 6,
+    "quantity": 3
+  }
+]
+
+
+### Generate games with different ticket sizes
 POST {{baseUrl}}/api/lottery/game/generate/{{lotteryConfigId}}
 Content-Type: application/json
 
@@ -93,67 +191,138 @@ Content-Type: application/json
   },
   {
     "numbers": 7,
+    "quantity": 2
+  },
+  {
+    "numbers": 8,
     "quantity": 1
   }
 ]
 
-### Generate lottery games from a budget
+
+### Generate games with an invalid request group
+# Invalid groups should be ignored.
+POST {{baseUrl}}/api/lottery/game/generate/{{lotteryConfigId}}
+Content-Type: application/json
+
+[
+  {
+    "numbers": 6,
+    "quantity": 2
+  },
+  {
+    "numbers": 5,
+    "quantity": 3
+  },
+  {
+    "numbers": 7,
+    "quantity": 0
+  },
+  {
+    "numbers": 21,
+    "quantity": 1
+  }
+]
+
+
+### Generate games with only invalid groups (expected: empty result)
+POST {{baseUrl}}/api/lottery/game/generate/{{lotteryConfigId}}
+Content-Type: application/json
+
+[
+  {
+    "numbers": 5,
+    "quantity": 2
+  },
+  {
+    "numbers": 21,
+    "quantity": 1
+  }
+]
+
+
+###############################################################################
+# LOTTERY BUDGET DISTRIBUTION
+###############################################################################
+
+### Distribute a budget of R$ 500
+POST {{baseUrl}}/api/lottery/game/budget/distribution/{{lotteryConfigId}}
+Content-Type: application/json
+
+500
+
+
+### Distribute a budget of R$ 100
+POST {{baseUrl}}/api/lottery/game/budget/distribution/{{lotteryConfigId}}
+Content-Type: application/json
+
+100
+
+
+### Distribute a budget smaller than the minimum ticket price
+POST {{baseUrl}}/api/lottery/game/budget/distribution/{{lotteryConfigId}}
+Content-Type: application/json
+
+5
+
+
+### Distribute a zero budget
+POST {{baseUrl}}/api/lottery/game/budget/distribution/{{lotteryConfigId}}
+Content-Type: application/json
+
+0
+
+
+### Distribute a negative budget
+POST {{baseUrl}}/api/lottery/game/budget/distribution/{{lotteryConfigId}}
+Content-Type: application/json
+
+-100
+
+
+### Distribute budget using a non-existing configuration (expected: 404)
+POST {{baseUrl}}/api/lottery/game/budget/distribution/NonExistingLottery
+Content-Type: application/json
+
+500
+
+
+###############################################################################
+# LOTTERY GAME GENERATION BY BUDGET
+###############################################################################
+
+### Generate games using a budget of R$ 500
 POST {{baseUrl}}/api/lottery/game/budget/generate/{{lotteryConfigId}}
 Content-Type: application/json
 
 {
-  "budget": 100.00
+  "budget": 500
 }
 
-### List draw history for a lottery
-GET {{baseUrl}}/api/lottery/history/{{lotteryConfigId}}
 
-### Get the latest draw
-GET {{baseUrl}}/api/lottery/history/{{lotteryConfigId}}/latest
-
-### Get a specific draw
-GET {{baseUrl}}/api/lottery/history/{{lotteryConfigId}}/1
-
-### Get a draw that does not exist
-GET {{baseUrl}}/api/lottery/history/{{lotteryConfigId}}/{{historyDraw}}
-
-### Create a draw history entry
-POST {{baseUrl}}/api/lottery/history/{{lotteryConfigId}}
+### Generate games using a budget of R$ 100
+POST {{baseUrl}}/api/lottery/game/budget/generate/{{lotteryConfigId}}
 Content-Type: application/json
 
 {
-  "lotteryConfigId": "{{lotteryConfigId}}",
-  "draw": {{historyDraw}},
-  "numbers": [4, 12, 23, 31, 45, 58]
+  "budget": 100
 }
 
-### Create a draw with a mismatched configuration ID (400 Bad Request)
-POST {{baseUrl}}/api/lottery/history/{{lotteryConfigId}}
+
+### Generate games with insufficient budget
+POST {{baseUrl}}/api/lottery/game/budget/generate/{{lotteryConfigId}}
 Content-Type: application/json
 
 {
-  "lotteryConfigId": "{{missingConfigId}}",
-  "draw": 999999998,
-  "numbers": [4, 12, 23, 31, 45, 58]
+  "budget": 5
 }
 
-### Update a draw history entry
-PUT {{baseUrl}}/api/lottery/history/{{lotteryConfigId}}
-Content-Type: application/json
 
-{
-  "lotteryConfigId": "{{lotteryConfigId}}",
-  "draw": {{historyDraw}},
-  "numbers": [5, 14, 22, 36, 47, 59]
-}
+###############################################################################
+# LOTTERY CONFIGURATION OPTIMIZATION
+###############################################################################
 
-### Import draw history from the configured provider
-POST {{baseUrl}}/api/lottery/history/{{lotteryConfigId}}/import
-
-### Delete a draw history entry
-DELETE {{baseUrl}}/api/lottery/history/{{lotteryConfigId}}/{{historyDraw}}
-
-### Optimize a lottery configuration
+### Optimize Mega-Sena configuration
 POST {{baseUrl}}/api/lottery/optimization/{{lotteryConfigId}}
 Content-Type: application/json
 
@@ -164,4 +333,114 @@ Content-Type: application/json
   "integerConvergenceTolerance": 1,
   "gamesPerDraw": 1,
   "randomSeed": 12345
+}
+
+
+### Optimize using a smaller number of iterations
+POST {{baseUrl}}/api/lottery/optimization/{{lotteryConfigId}}
+Content-Type: application/json
+
+{
+  "maxIterations": 2,
+  "minimumImprovement": 0.0001,
+  "convergenceTolerance": 0.001,
+  "integerConvergenceTolerance": 1,
+  "gamesPerDraw": 1,
+  "randomSeed": 12345
+}
+
+
+### Optimize non-existing configuration (expected: 404)
+POST {{baseUrl}}/api/lottery/optimization/NonExistingLottery
+Content-Type: application/json
+
+{
+  "maxIterations": 2,
+  "minimumImprovement": 0.0001,
+  "convergenceTolerance": 0.001,
+  "integerConvergenceTolerance": 1,
+  "gamesPerDraw": 1,
+  "randomSeed": 12345
+}
+
+
+###############################################################################
+# MCP - INITIALIZATION
+###############################################################################
+
+### MCP Initialize
+POST {{baseUrl}}/mcp
+Content-Type: application/json
+Accept: application/json, text/event-stream
+
+{
+  "jsonrpc": "2.0",
+  "method": "initialize",
+  "params": {
+    "protocolVersion": "2025-06-18",
+    "capabilities": {},
+    "clientInfo": {
+      "name": "brazilian-lottery-platform-http-client",
+      "version": "1.0.0"
+    }
+  },
+  "id": 1
+}
+
+
+### MCP Initialized Notification
+POST {{baseUrl}}/mcp
+Content-Type: application/json
+Accept: application/json, text/event-stream
+
+{
+  "jsonrpc": "2.0",
+  "method": "notifications/initialized"
+}
+
+
+###############################################################################
+# MCP - TOOL DISCOVERY
+###############################################################################
+
+### MCP List Available Tools
+POST {{baseUrl}}/mcp
+Content-Type: application/json
+Accept: application/json, text/event-stream
+
+{
+  "jsonrpc": "2.0",
+  "method": "tools/list",
+  "params": {},
+  "id": 2
+}
+
+
+###############################################################################
+# MCP - TOOL EXECUTION
+###############################################################################
+
+### MCP Optimize Lottery Configuration
+POST {{baseUrl}}/mcp
+Content-Type: application/json
+Accept: application/json, text/event-stream
+
+{
+  "jsonrpc": "2.0",
+  "method": "tools/call",
+  "params": {
+    "name": "optimize_lottery_configuration",
+    "arguments": {
+      "lotteryConfigId": "MegaSena",
+      "request": {
+        "maxIterations": 2,
+        "minimumImprovement": 0.0001,
+        "convergenceTolerance": 0.001,
+        "integerConvergenceTolerance": 1,
+        "gamesPerDraw": 1,
+        "randomSeed": 12345
+      }
+    }
+  },
+  "id": 3
 }

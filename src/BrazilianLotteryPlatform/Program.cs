@@ -1,7 +1,6 @@
 using BrazilianLotteryPlatform.Application.Extensions;
 using BrazilianLotteryPlatform.Infrastructure.Extensions;
 using BrazilianLotteryPlatform.Infrastructure.Logging;
-using BrazilianLotteryPlatform.Presentation.Mcp.Tools;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -18,15 +17,8 @@ builder.Services
     .AddInfrastructure(builder.Configuration)
     .AddApplication()
     .AddMcpServer()
-    .WithHttpTransport(options =>
-    {
-        options.Stateless = true;
-    })
-    .WithTools<HealthTools>()
-    .WithTools<LotteryConfigTools>()
-    .WithTools<LotteryGameTools>()
-    .WithTools<LotteryHistoryTools>()
-    .WithTools<LotteryOptimizationTools>();
+    .WithHttpTransport()
+    .WithToolsFromAssembly();
 
 WebApplication app = builder.Build();
 

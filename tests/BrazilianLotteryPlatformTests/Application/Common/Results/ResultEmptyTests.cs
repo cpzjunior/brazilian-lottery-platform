@@ -1,6 +1,7 @@
 using BrazilianLotteryPlatform.Application.Common.Errors;
 using BrazilianLotteryPlatform.Application.Common.Errors.Enums;
 using BrazilianLotteryPlatform.Application.Common.Results;
+using Xunit;
 
 namespace BrazilianLotteryPlatformTests.Application.Common.Results;
 

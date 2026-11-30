@@ -5,6 +5,10 @@ using BrazilianLotteryPlatform.Application.Interfaces.Repositories;
 using BrazilianLotteryPlatform.Application.Interfaces.Resolvers;
 using BrazilianLotteryPlatform.Application.Services;
 using BrazilianLotteryPlatform.Domain.Entities;
+using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
+using Xunit;
 
 namespace BrazilianLotteryPlatformTests.Application.Services;
 
@@ -130,9 +134,9 @@ public class LotteryHistoryServiceTests
     }
 
     private static LotteryHistoryService CreateService(
-        LotteryConfig? config,
-        LotteryHistory? history,
-        ILotteryHistoryProvider? provider = null)
+        LotteryConfig config,
+        LotteryHistory history,
+        ILotteryHistoryProvider provider = null)
     {
         return new LotteryHistoryService(
             new TestErrorResolver(),
@@ -158,7 +162,7 @@ public class LotteryHistoryServiceTests
         Numbers = [1, 2, 3]
     };
 
-    private sealed class ConfigRepository(LotteryConfig? config) : ILotteryConfigRepository
+    private sealed class ConfigRepository(LotteryConfig config) : ILotteryConfigRepository
     {
         public Task Delete(string id, CancellationToken cancellationToken = default) => Task.CompletedTask;
         public Task<LotteryConfig> GetById(string id, CancellationToken cancellationToken = default) =>
@@ -169,7 +173,7 @@ public class LotteryHistoryServiceTests
         public Task Update(LotteryConfig lotteryConfig, CancellationToken cancellationToken = default) => Task.CompletedTask;
     }
 
-    private sealed class HistoryRepository(LotteryHistory? history = null) : ILotteryHistoryRepository
+    private sealed class HistoryRepository(LotteryHistory history = null) : ILotteryHistoryRepository
     {
         public bool InsertCalled { get; private set; }
         public bool InsertRangeCalled { get; private set; }
@@ -203,7 +207,7 @@ public class LotteryHistoryServiceTests
 
     private sealed class TestErrorResolver : IErrorInfoResolver
     {
-        public ErrorInfo Resolve(string errorCode, Dictionary<string, string>? replaces = null) => new(
+        public ErrorInfo Resolve(string errorCode, Dictionary<string, string> replaces = null) => new(
             errorCode,
             errorCode == nameof(ErrorCode.Conflict) ? ErrorType.Conflict : ErrorType.NotFound,
             errorCode);

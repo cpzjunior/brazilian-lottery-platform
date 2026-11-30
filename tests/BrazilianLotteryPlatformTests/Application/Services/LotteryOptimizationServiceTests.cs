@@ -5,6 +5,11 @@ using BrazilianLotteryPlatform.Application.Interfaces.Repositories;
 using BrazilianLotteryPlatform.Application.Interfaces.Resolvers;
 using BrazilianLotteryPlatform.Application.Services;
 using BrazilianLotteryPlatform.Domain.Entities;
+using System;
+using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
+using Xunit;
 
 namespace BrazilianLotteryPlatformTests.Application.Services;
 
@@ -89,7 +94,7 @@ public class LotteryOptimizationServiceTests
     }
 
     private static LotteryOptimizationService CreateService(
-        LotteryConfig? config,
+        LotteryConfig config,
         IReadOnlyList<LotteryHistory> history)
     {
         return new LotteryOptimizationService(
@@ -133,9 +138,9 @@ public class LotteryOptimizationServiceTests
             : new HashSet<int> { 2, 3, 4 }
     };
 
-    private sealed class OptimizationConfigRepository(LotteryConfig? config) : ILotteryConfigRepository
+    private sealed class OptimizationConfigRepository(LotteryConfig config) : ILotteryConfigRepository
     {
-        public LotteryConfig? Config { get; private set; } = config;
+        public LotteryConfig Config { get; private set; } = config;
         public bool UpdateCalled { get; private set; }
 
         public Task Delete(string id, CancellationToken cancellationToken = default) => Task.CompletedTask;
@@ -168,7 +173,7 @@ public class LotteryOptimizationServiceTests
 
     private sealed class TestErrorResolver : IErrorInfoResolver
     {
-        public ErrorInfo Resolve(string errorCode, Dictionary<string, string>? replaces = null) => new(
+        public ErrorInfo Resolve(string errorCode, Dictionary<string, string> replaces = null) => new(
             errorCode,
             errorCode == nameof(ErrorCode.Conflict) ? ErrorType.Conflict : ErrorType.NotFound,
             errorCode);

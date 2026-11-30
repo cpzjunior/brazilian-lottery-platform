@@ -1,8 +1,15 @@
 using BrazilianLotteryPlatform.Domain.Entities;
 using BrazilianLotteryPlatform.Infrastructure.Configuration.Options;
 using Microsoft.Extensions.Options;
+using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Net;
+using System.Net.Http;
 using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
+using Xunit;
 
 namespace BrazilianLotteryPlatformTests.Infrastructure.Providers;
 
@@ -145,9 +152,9 @@ public class LotteryHistoryProviderTests
             this.content = content;
         }
 
-        public string? RequestPath { get; private set; }
+        public string RequestPath { get; private set; }
 
-        public Func<HttpRequestMessage, CancellationToken, Task<HttpResponseMessage>>?
+        public Func<HttpRequestMessage, CancellationToken, Task<HttpResponseMessage>>
             ResponseFactory
         { get; set; }
 

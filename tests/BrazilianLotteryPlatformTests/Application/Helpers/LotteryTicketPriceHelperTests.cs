@@ -1,5 +1,7 @@
 ﻿using BrazilianLotteryPlatform.Application.Helpers;
 using BrazilianLotteryPlatform.Domain.ValueObjects;
+using System.Collections.Generic;
+using Xunit;
 
 namespace BrazilianLotteryPlatformTests.Application.Helpers
 {

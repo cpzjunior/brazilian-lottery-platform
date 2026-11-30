@@ -1,6 +1,8 @@
 using BrazilianLotteryPlatform.Application.Common.Errors;
 using BrazilianLotteryPlatform.Application.Common.Errors.Enums;
 using BrazilianLotteryPlatform.Application.Resolvers;
+using System.Collections.Generic;
+using Xunit;
 
 namespace BrazilianLotteryPlatformTests.Application.Resolvers;
 
@@ -34,7 +36,7 @@ public class ErrorInfoResolverTests
     [InlineData("unknown-code")]
     [InlineData("")]
     [InlineData(null)]
-    public void Resolve_InvalidErrorCode_ReturnsUnknownError(string? errorCode)
+    public void Resolve_InvalidErrorCode_ReturnsUnknownError(string errorCode)
     {
         ErrorInfo result = resolver.Resolve(errorCode!);
 

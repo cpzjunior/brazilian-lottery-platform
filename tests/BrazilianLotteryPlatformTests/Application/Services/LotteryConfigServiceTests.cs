@@ -4,6 +4,11 @@ using BrazilianLotteryPlatform.Application.Interfaces.Repositories;
 using BrazilianLotteryPlatform.Application.Interfaces.Resolvers;
 using BrazilianLotteryPlatform.Application.Services;
 using BrazilianLotteryPlatform.Domain.Entities;
+using System;
+using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
+using Xunit;
 
 namespace BrazilianLotteryPlatformTests.Application.Services;
 
@@ -124,9 +129,9 @@ public class LotteryConfigServiceTests
 
     private sealed class ConfigRepository : ILotteryConfigRepository
     {
-        private readonly LotteryConfig? config;
+        private readonly LotteryConfig config;
 
-        public ConfigRepository(LotteryConfig? config) => this.config = config;
+        public ConfigRepository(LotteryConfig config) => this.config = config;
         public bool InsertCalled { get; private set; }
         public bool DeleteCalled { get; private set; }
 
@@ -157,7 +162,7 @@ public class LotteryConfigServiceTests
 
     private sealed class TestErrorResolver : IErrorInfoResolver
     {
-        public ErrorInfo Resolve(string errorCode, Dictionary<string, string>? replaces = null)
+        public ErrorInfo Resolve(string errorCode, Dictionary<string, string> replaces = null)
         {
             ErrorType type = errorCode == nameof(ErrorCode.Conflict)
                 ? ErrorType.Conflict

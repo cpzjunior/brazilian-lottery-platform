@@ -1,6 +1,7 @@
 using BrazilianLotteryPlatform.Application.Common.Errors;
 using BrazilianLotteryPlatform.Application.Common.Errors.Enums;
 using BrazilianLotteryPlatform.Application.Common.Results;
+using Xunit;
 
 namespace BrazilianLotteryPlatformTests.Application.Common.Results;
 
@@ -21,7 +22,7 @@ public class ResultTests
     [Fact]
     public void Success_WithNullReferenceValue_ReturnsSuccessfulResult()
     {
-        Result<string?> result = Result<string?>.Success(null);
+        Result<string> result = Result<string>.Success(null);
 
         Assert.True(result.IsSuccess);
         Assert.Null(result.Value);

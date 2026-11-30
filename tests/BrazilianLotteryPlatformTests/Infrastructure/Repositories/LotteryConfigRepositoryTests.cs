@@ -3,6 +3,10 @@ using BrazilianLotteryPlatform.Infrastructure.Data;
 using BrazilianLotteryPlatform.Infrastructure.Repositories;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Xunit;
 
 namespace BrazilianLotteryPlatformTests.Infrastructure.Repositories;
 
@@ -23,7 +27,7 @@ public class LotteryConfigRepositoryTests
 
         await repository.Insert(config);
 
-        LotteryConfig? result = await repository.GetById(config.Id);
+        LotteryConfig result = await repository.GetById(config.Id);
         Assert.NotNull(result);
         Assert.Equal(config.Name, result.Name);
         Assert.Equal(config.MaxValue, result.MaxValue);
@@ -52,7 +56,7 @@ public class LotteryConfigRepositoryTests
 
         await repository.Update(updated);
 
-        LotteryConfig? result = await repository.GetById("test-config");
+        LotteryConfig result = await repository.GetById("test-config");
         Assert.NotNull(result);
         Assert.Equal("New Name", result.Name);
     }

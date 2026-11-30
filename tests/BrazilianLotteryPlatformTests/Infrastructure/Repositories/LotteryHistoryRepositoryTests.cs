@@ -3,6 +3,11 @@ using BrazilianLotteryPlatform.Infrastructure.Data;
 using BrazilianLotteryPlatform.Infrastructure.Repositories;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using Xunit;
 
 namespace BrazilianLotteryPlatformTests.Infrastructure.Repositories;
 
@@ -24,7 +29,7 @@ public class LotteryHistoryRepositoryTests
 
         await repository.Insert(history);
 
-        LotteryHistory? result = await repository.GetByDraw("test-config", 42);
+        LotteryHistory result = await repository.GetByDraw("test-config", 42);
         Assert.NotNull(result);
         Assert.Equal([1, 2, 3], result.Numbers.Order());
     }
@@ -55,7 +60,7 @@ public class LotteryHistoryRepositoryTests
         await repository.Insert(CreateHistory("test-config", 11, [1]));
         await repository.Insert(CreateHistory("test-config", 15, [5]));
 
-        LotteryHistory? result = await repository.GetLatest("test-config");
+        LotteryHistory result = await repository.GetLatest("test-config");
 
         Assert.NotNull(result);
         Assert.Equal(15, result.Draw);
@@ -71,7 +76,7 @@ public class LotteryHistoryRepositoryTests
 
         await repository.Update(CreateHistory("test-config", 42, [4, 5, 6]));
 
-        LotteryHistory? result = await repository.GetByDraw("test-config", 42);
+        LotteryHistory result = await repository.GetByDraw("test-config", 42);
         Assert.NotNull(result);
         Assert.Equal([4, 5, 6], result.Numbers.Order());
     }

@@ -1,5 +1,7 @@
 using BrazilianLotteryPlatform.Application.Helpers;
 using BrazilianLotteryPlatform.Domain.Entities;
+using System.Linq;
+using Xunit;
 
 namespace BrazilianLotteryPlatformTests.Application.Helpers;
 
