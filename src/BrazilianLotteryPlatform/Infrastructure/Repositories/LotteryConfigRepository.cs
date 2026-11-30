@@ -3,6 +3,7 @@ using BrazilianLotteryPlatform.Application.Interfaces.Repositories;
 using BrazilianLotteryPlatform.Domain.Entities;
 using BrazilianLotteryPlatform.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
+using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
@@ -12,9 +13,19 @@ namespace BrazilianLotteryPlatform.Infrastructure.Repositories;
 /// <summary>
 /// Implements persistence operations for lottery configurations.
 /// </summary>
-public class LotteryConfigRepository(ApplicationDbContext context)
-    : ILotteryConfigRepository
+public class LotteryConfigRepository : ILotteryConfigRepository
 {
+    private readonly ApplicationDbContext context;
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="LotteryConfigRepository"/> class.
+    /// </summary>
+    /// <param name="context">The database context used to access lottery configuration data.</param>
+    public LotteryConfigRepository(ApplicationDbContext context)
+    {
+        this.context = context ?? throw new ArgumentNullException(nameof(context));
+    }
+
     /// <inheritdoc />
     public async Task<IReadOnlyList<LotteryConfig>> List(
         CancellationToken cancellationToken = default)

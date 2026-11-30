@@ -3,6 +3,7 @@ using BrazilianLotteryPlatform.Application.Interfaces.Services;
 using BrazilianLotteryPlatform.Domain.Entities;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
@@ -25,7 +26,7 @@ public class LotteryConfigController : ControllerBase
     public LotteryConfigController(
         ILotteryConfigService lotteryConfigService)
     {
-        _lotteryConfigService = lotteryConfigService;
+        _lotteryConfigService = lotteryConfigService ?? throw new ArgumentNullException(nameof(lotteryConfigService));
     }
 
     /// <summary>

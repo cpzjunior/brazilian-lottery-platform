@@ -29,8 +29,8 @@ public class LotteryHistoryProvider : ILotteryHistoryProvider
         HttpClient httpClient,
         IOptions<LotteryHistoryProviderOptions> options)
     {
-        _httpClient = httpClient;
-        _options = options.Value;
+        _httpClient = httpClient ?? throw new ArgumentNullException(nameof(httpClient));
+        _options = options.Value ?? throw new ArgumentNullException(nameof(options));
     }
 
     /// <summary>

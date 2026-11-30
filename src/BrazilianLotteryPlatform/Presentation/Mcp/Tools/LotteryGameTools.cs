@@ -5,6 +5,7 @@ using BrazilianLotteryPlatform.Application.Contracts.Responses;
 using BrazilianLotteryPlatform.Application.Interfaces.Services;
 using BrazilianLotteryPlatform.Domain.ValueObjects;
 using ModelContextProtocol.Server;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Threading;
@@ -16,8 +17,19 @@ namespace BrazilianLotteryPlatform.Presentation.Mcp.Tools;
 /// Provides MCP tools for lottery game operations.
 /// </summary>
 [McpServerToolType]
-public class LotteryGameTools(ILotteryGameService lotteryGameService)
+public class LotteryGameTools
 {
+    private readonly ILotteryGameService lotteryGameService;
+
+    /// <summary>
+    /// Initializes a new instance of the LotteryGameTools class.
+    /// </summary>
+    /// <param name="lotteryGameService">The service used to provide operations for managing lottery games.</param>
+    public LotteryGameTools(ILotteryGameService lotteryGameService)
+    {
+        this.lotteryGameService = lotteryGameService ?? throw new ArgumentNullException(nameof(lotteryGameService));
+    }
+
     /// <summary>
     /// Calculates a ticket distribution based on the specified lottery configuration and budget.
     /// </summary>

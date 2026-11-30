@@ -11,6 +11,7 @@ using BrazilianLotteryPlatform.Application.Interfaces.Services;
 using BrazilianLotteryPlatform.Domain.Entities;
 using BrazilianLotteryPlatform.Domain.Helpers;
 using BrazilianLotteryPlatform.Domain.ValueObjects;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
@@ -41,10 +42,10 @@ public class LotteryGameService : ILotteryGameService
         ILotteryHistoryRepository lotteryHistoryRepository,
         ILotteryHistoryProvider lotteryHistoryProvider)
     {
-        _errorInfoResolver = errorInfoResolver;
-        _lotteryConfigRepository = lotteryConfigRepository;
-        _lotteryHistoryRepository = lotteryHistoryRepository;
-        _lotteryHistoryProvider = lotteryHistoryProvider;
+        _errorInfoResolver = errorInfoResolver ?? throw new ArgumentNullException(nameof(errorInfoResolver));
+        _lotteryConfigRepository = lotteryConfigRepository ?? throw new ArgumentNullException(nameof(lotteryConfigRepository));
+        _lotteryHistoryRepository = lotteryHistoryRepository ?? throw new ArgumentNullException(nameof(lotteryHistoryRepository));
+        _lotteryHistoryProvider = lotteryHistoryProvider ?? throw new ArgumentNullException(nameof(lotteryHistoryProvider));
     }
 
     /// <inheritdoc />

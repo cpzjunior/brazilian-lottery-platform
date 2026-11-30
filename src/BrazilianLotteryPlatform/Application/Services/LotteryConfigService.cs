@@ -4,6 +4,7 @@ using BrazilianLotteryPlatform.Application.Interfaces.Repositories;
 using BrazilianLotteryPlatform.Application.Interfaces.Resolvers;
 using BrazilianLotteryPlatform.Application.Interfaces.Services;
 using BrazilianLotteryPlatform.Domain.Entities;
+using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
@@ -27,8 +28,8 @@ public class LotteryConfigService : ILotteryConfigService
         IErrorInfoResolver errorInfoResolver,
         ILotteryConfigRepository lotteryConfigRepository)
     {
-        _errorInfoResolver = errorInfoResolver;
-        _lotteryConfigRepository = lotteryConfigRepository;
+        _errorInfoResolver = errorInfoResolver ?? throw new ArgumentNullException(nameof(errorInfoResolver));
+        _lotteryConfigRepository = lotteryConfigRepository ?? throw new ArgumentNullException(nameof(lotteryConfigRepository));
     }
 
     /// <inheritdoc />

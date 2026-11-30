@@ -3,6 +3,7 @@ using BrazilianLotteryPlatform.Application.Services.Interfaces;
 using BrazilianLotteryPlatform.Domain.Entities;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
@@ -25,7 +26,7 @@ public class LotteryHistoryController : ControllerBase
     public LotteryHistoryController(
         ILotteryHistoryService lotteryHistoryService)
     {
-        _lotteryHistoryService = lotteryHistoryService;
+        _lotteryHistoryService = lotteryHistoryService ?? throw new ArgumentNullException(nameof(lotteryHistoryService));
     }
 
     /// <summary>

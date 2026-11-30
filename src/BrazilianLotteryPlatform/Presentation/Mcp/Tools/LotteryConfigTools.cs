@@ -3,6 +3,7 @@ using BrazilianLotteryPlatform.Application.Common.Results;
 using BrazilianLotteryPlatform.Application.Interfaces.Services;
 using BrazilianLotteryPlatform.Domain.Entities;
 using ModelContextProtocol.Server;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Threading;
@@ -25,7 +26,7 @@ public class LotteryConfigTools
     public LotteryConfigTools(
         ILotteryConfigService lotteryConfigService)
     {
-        _lotteryConfigService = lotteryConfigService;
+        _lotteryConfigService = lotteryConfigService ?? throw new ArgumentNullException(nameof(lotteryConfigService));
     }
 
     /// <summary>

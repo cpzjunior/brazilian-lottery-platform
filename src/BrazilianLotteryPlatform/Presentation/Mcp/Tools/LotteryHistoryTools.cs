@@ -3,6 +3,7 @@ using BrazilianLotteryPlatform.Application.Common.Results;
 using BrazilianLotteryPlatform.Application.Services.Interfaces;
 using BrazilianLotteryPlatform.Domain.Entities;
 using ModelContextProtocol.Server;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Threading;
@@ -23,7 +24,7 @@ public class LotteryHistoryTools
     public LotteryHistoryTools(
         ILotteryHistoryService lotteryHistoryService)
     {
-        _lotteryHistoryService = lotteryHistoryService;
+        _lotteryHistoryService = lotteryHistoryService ?? throw new ArgumentNullException(nameof(lotteryHistoryService));
     }
 
     /// <summary>

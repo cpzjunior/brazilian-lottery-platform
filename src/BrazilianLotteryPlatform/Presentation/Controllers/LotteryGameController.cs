@@ -1,6 +1,7 @@
 ﻿using BrazilianLotteryPlatform.Application.Contracts.Requests;
 using BrazilianLotteryPlatform.Application.Interfaces.Services;
 using Microsoft.AspNetCore.Mvc;
+using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
@@ -12,9 +13,20 @@ namespace BrazilianLotteryPlatform.Presentation.Controllers;
 /// </summary>
 [ApiController]
 [Route("api/lottery/game")]
-public class LotteryGameController(
-    ILotteryGameService lotteryGameService) : ControllerBase
+public class LotteryGameController : ControllerBase
 {
+    private readonly ILotteryGameService lotteryGameService;
+
+    /// <summary>
+    /// Initializes a new instance of the LotteryGameController class.
+    /// </summary>
+    /// <param name="lotteryGameService">The service used to provide operations for managing lottery games.</param>
+    public LotteryGameController(
+        ILotteryGameService lotteryGameService)
+    {
+        this.lotteryGameService = lotteryGameService ?? throw new ArgumentNullException(nameof(lotteryGameService));
+    }
+
     /// <summary>
     /// Calculates a ticket distribution based on the specified lottery configuration and budget.
     /// </summary>

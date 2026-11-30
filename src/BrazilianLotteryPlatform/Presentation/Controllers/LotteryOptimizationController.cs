@@ -2,6 +2,7 @@
 using BrazilianLotteryPlatform.Application.Contracts.Request;
 using BrazilianLotteryPlatform.Application.Interfaces.Services;
 using Microsoft.AspNetCore.Mvc;
+using System;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -12,9 +13,20 @@ namespace BrazilianLotteryPlatform.Presentation.Controllers;
 /// </summary>
 [ApiController]
 [Route("api/lottery/optimization")]
-public sealed class LotteryOptimizationController(
-    ILotteryOptimizationService lotteryOptimizationService) : ControllerBase
+public sealed class LotteryOptimizationController : ControllerBase
 {
+    private readonly ILotteryOptimizationService lotteryOptimizationService;
+
+    /// <summary>
+    /// Initializes a new instance of the LotteryOptimizationController class.
+    /// </summary>
+    /// <param name="lotteryOptimizationService">The service used to provide operations for optimizing lottery configurations.</param>
+    public LotteryOptimizationController(
+        ILotteryOptimizationService lotteryOptimizationService)
+    {
+        this.lotteryOptimizationService = lotteryOptimizationService ?? throw new ArgumentNullException(nameof(lotteryOptimizationService));
+    }
+
     /// <summary>
     /// Optimizes the parameters of a lottery configuration.
     /// </summary>

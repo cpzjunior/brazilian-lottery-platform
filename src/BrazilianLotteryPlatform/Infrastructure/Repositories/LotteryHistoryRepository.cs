@@ -3,6 +3,7 @@ using BrazilianLotteryPlatform.Domain.Entities;
 using BrazilianLotteryPlatform.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
@@ -13,9 +14,20 @@ namespace BrazilianLotteryPlatform.Infrastructure.Repositories;
 /// <summary>
 /// Provides data access operations for lottery draw history.
 /// </summary>
-public class LotteryHistoryRepository(
-    ApplicationDbContext context) : ILotteryHistoryRepository
+public class LotteryHistoryRepository : ILotteryHistoryRepository
 {
+    private readonly ApplicationDbContext context;
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="LotteryHistoryRepository"/> class.
+    /// </summary>
+    /// <param name="context">The database context used to access lottery history data.</param>
+    public LotteryHistoryRepository(
+        ApplicationDbContext context)
+    {
+        this.context = context ?? throw new ArgumentNullException(nameof(context));
+    }
+
     /// <inheritdoc />
     public async Task Delete(
         string lotteryConfigId,
