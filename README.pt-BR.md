@@ -49,43 +49,267 @@ Exemplo de configuração:
 
 ### Health
 
-| Método | Endpoint | Descrição |
-|---|---|---|
-| GET | `/health` | Retorna o status de saúde da aplicação e o timestamp atual em UTC. |
+#### `GET /health`
+
+Retorna o status de saúde da aplicação e o timestamp atual em UTC.
+
+- **Request:** sem parâmetros e sem corpo.
+- **Response `200 OK`:**
+
+```json
+{
+  "status": "Healthy",
+  "timestamp": "2026-11-30T15:49:58Z"
+}
+```
 
 ### Configuração de Loteria
 
-| Método | Endpoint | Descrição |
-|---|---|---|
-| GET | `/api/lottery/config` | Recupera todas as configurações de loteria. |
-| GET | `/api/lottery/config/{id}` | Recupera uma configuração de loteria pelo identificador. |
-| POST | `/api/lottery/config` | Cria uma configuração de loteria. |
-| PUT | `/api/lottery/config` | Atualiza uma configuração de loteria. |
-| DELETE | `/api/lottery/config/{id}` | Exclui uma configuração de loteria. |
+#### `GET /api/lottery/config`
+
+Recupera todas as configurações de loteria.
+
+- **Request:** sem parâmetros e sem corpo.
+- **Response `200 OK`:** lista de objetos `LotteryConfig`. Um objeto contém `id`, `name`, limites de números e valores, `basePrice`, limites de jogos e parâmetros de pontuação.
+
+```json
+[
+  {
+    "id": "MegaSena",
+    "name": "Mega-Sena",
+    "minNumbersPerGame": 6,
+    "maxNumbersPerGame": 20,
+    "minValue": 1,
+    "maxValue": 60,
+    "basePrice": 6,
+    "minBins": 3,
+    "maxBins": 6,
+    "minParity": 2,
+    "maxParity": 4,
+    "minRepetition": 0,
+    "maxRepetition": 6,
+    "minSum": 100,
+    "maxSum": 300,
+    "recentWindowSize": 100,
+    "lambda": 0.5,
+    "alpha": 1.0,
+    "beta": 1.0,
+    "gamma": 1.0,
+    "gapEpsilon": 0.001,
+    "delta": 1.0
+  }
+]
+```
+
+#### `GET /api/lottery/config/{id}`
+
+Recupera uma configuração pelo identificador.
+
+- **Request:** `id` no path.
+- **Response `200 OK`:** objeto `LotteryConfig`.
+- **Erro `404 Not Found`:** a configuração não existe.
+
+#### `POST /api/lottery/config`
+
+Cria uma configuração de loteria.
+
+- **Request:** objeto `LotteryConfig` no corpo.
+- **Response `201 Created`:** retorna a configuração criada no corpo.
+- **Erro `409 Conflict`:** já existe uma configuração com o mesmo `id`.
+
+#### `PUT /api/lottery/config`
+
+Atualiza uma configuração existente.
+
+- **Request:** objeto `LotteryConfig` completo no corpo.
+- **Response `204 No Content`:** atualização concluída.
+- **Erros:** `400 Bad Request` para dados inválidos e `404 Not Found` quando a configuração não existe.
+
+#### `DELETE /api/lottery/config/{id}`
+
+Exclui uma configuração pelo identificador.
+
+- **Request:** `id` no path.
+- **Response `204 No Content`:** exclusão concluída.
+- **Erro `404 Not Found`:** a configuração não existe.
 
 ### Histórico de Loterias
 
 Todas as operações de histórico são vinculadas ao identificador da configuração de loteria (`lotteryConfigId`).
 
-| Método | Endpoint | Descrição |
-|---|---|---|
-| GET | `/api/lottery/history/{lotteryConfigId}` | Recupera todo o histórico de sorteios da configuração. |
-| GET | `/api/lottery/history/{lotteryConfigId}/{draw}` | Recupera um sorteio específico. |
-| GET | `/api/lottery/history/{lotteryConfigId}/latest` | Recupera o sorteio mais recente. |
-| POST | `/api/lottery/history/{lotteryConfigId}` | Adiciona um registro de sorteio. |
-| PUT | `/api/lottery/history/{lotteryConfigId}` | Atualiza um registro de sorteio. |
-| DELETE | `/api/lottery/history/{lotteryConfigId}/{draw}` | Exclui um sorteio específico. |
-| POST | `/api/lottery/history/{lotteryConfigId}/import` | Importa e substitui todo o histórico da configuração utilizando o provedor externo. |
+#### `GET /api/lottery/history/{lotteryConfigId}`
+
+Recupera todo o histórico de sorteios da configuração.
+
+- **Request:** `lotteryConfigId` no path e sem corpo.
+- **Response `200 OK`:** lista de objetos `LotteryHistory`.
+
+```json
+[
+  {
+    "lotteryConfigId": "MegaSena",
+    "draw": 2690,
+    "numbers": [1, 2, 3, 4, 5, 6]
+  }
+]
+```
+
+- **Erro `404 Not Found`:** a configuração não existe.
+
+#### `GET /api/lottery/history/{lotteryConfigId}/{draw}`
+
+Recupera um sorteio específico.
+
+- **Request:** `lotteryConfigId` e `draw` no path.
+- **Response `200 OK`:** objeto `LotteryHistory` com `lotteryConfigId`, `draw` e `numbers`.
+- **Erro `404 Not Found`:** a configuração ou o sorteio não existe.
+
+#### `GET /api/lottery/history/{lotteryConfigId}/latest`
+
+Recupera o sorteio mais recente.
+
+- **Request:** `lotteryConfigId` no path.
+- **Response `200 OK`:** objeto `LotteryHistory`.
+- **Erro `404 Not Found`:** não há histórico ou a configuração não existe.
+
+#### `POST /api/lottery/history/{lotteryConfigId}`
+
+Adiciona um registro de sorteio.
+
+- **Request:** o objeto abaixo no corpo; `lotteryConfigId` também deve ser informado no path.
+
+```json
+{
+  "lotteryConfigId": "MegaSena",
+  "draw": 2690,
+  "numbers": [1, 2, 3, 4, 5, 6]
+}
+```
+
+O valor de `lotteryConfigId` no corpo deve ser igual ao da rota.
+
+- **Response `201 Created`:** retorna o sorteio criado.
+- **Erros:** `400 Bad Request` quando os identificadores divergem, `404 Not Found` para configuração inexistente e `409 Conflict` para sorteio já existente.
+
+#### `PUT /api/lottery/history/{lotteryConfigId}`
+
+Atualiza um registro de sorteio existente.
+
+- **Request:** objeto `LotteryHistory` completo no corpo, com o mesmo `lotteryConfigId` da rota.
+- **Response `204 No Content`:** atualização concluída.
+- **Erros:** `400 Bad Request` quando os identificadores divergem e `404 Not Found` quando o sorteio não existe.
+
+#### `DELETE /api/lottery/history/{lotteryConfigId}/{draw}`
+
+Exclui um sorteio específico.
+
+- **Request:** `lotteryConfigId` e `draw` no path.
+- **Response `204 No Content`:** exclusão concluída.
+- **Erro `404 Not Found`:** o sorteio não existe.
+
+#### `POST /api/lottery/history/{lotteryConfigId}/import`
+
+Importa e substitui todo o histórico da configuração utilizando o provedor externo.
+
+- **Request:** `lotteryConfigId` no path e sem corpo.
+- **Response `204 No Content`:** histórico local substituído pela importação.
+- **Erro `404 Not Found`:** a configuração não existe.
 
 ### Jogos
 
 Os endpoints de jogos concentram a geração de combinações e o cálculo da distribuição de bilhetes com base em um orçamento.
 
-| Método | Endpoint | Descrição |
-|---|---|---|
-| POST | `/api/lottery/game/generate/{lotteryConfigId}` | Gera jogos com base nos critérios definidos pelo usuário. Caso o histórico da configuração esteja vazio, realiza a importação inicial antes da geração. |
-| POST | `/api/lottery/game/budget/distribution/{lotteryConfigId}` | Calcula as quantidades e os tamanhos dos bilhetes para um determinado orçamento, minimizando o número de bilhetes físicos. Não gera números. |
-| POST | `/api/lottery/game/budget/generate/{lotteryConfigId}` | Calcula a distribuição dos bilhetes e gera os jogos correspondentes. |
+#### `POST /api/lottery/game/generate/{lotteryConfigId}`
+
+Gera jogos com base em grupos de quantidade e tamanho. Se o histórico estiver vazio, realiza a importação inicial antes da geração.
+
+- **Request:** lista de objetos no corpo, com `numbers` e `quantity`; `lotteryConfigId` no path.
+
+```json
+[
+  {
+    "numbers": 6,
+    "quantity": 3
+  },
+  {
+    "numbers": 7,
+    "quantity": 2
+  }
+]
+```
+
+Grupos com quantidade menor ou igual a zero ou número de escolhas fora dos limites da configuração são ignorados.
+
+- **Response `200 OK`:** lista de objetos `LotteryGameResponse`.
+
+```json
+[
+  {
+    "numbers": [4, 12, 23, 31, 45, 58]
+  }
+]
+```
+
+- **Erros:** `404 Not Found` para configuração inexistente e `422 Unprocessable Content` quando não é possível gerar uma combinação válida.
+
+#### `POST /api/lottery/game/budget/distribution/{lotteryConfigId}`
+
+Calcula a distribuição de bilhetes para um orçamento, minimizando o número de bilhetes físicos. Não gera números.
+
+- **Request:** número decimal simples no corpo, por exemplo `500`; `lotteryConfigId` no path.
+- **Response `200 OK`:**
+
+```json
+{
+  "budget": 500,
+  "totalCost": 465,
+  "remainingBudget": 35,
+  "totalTickets": 75,
+  "distribution": [
+    {
+      "numbers": 6,
+      "unitPrice": 5,
+      "quantity": 72,
+      "subtotal": 360
+    }
+  ]
+}
+```
+
+- **Erros:** `404 Not Found` para configuração inexistente e `422 Unprocessable Content` para orçamento insuficiente ou inválido.
+
+#### `POST /api/lottery/game/budget/generate/{lotteryConfigId}`
+
+Calcula a distribuição e gera os jogos correspondentes.
+
+- **Request:** objeto no corpo com o orçamento; `lotteryConfigId` no path.
+
+```json
+{
+  "budget": 500
+}
+```
+
+- **Response `200 OK`:**
+
+```json
+{
+  "distribution": {
+    "budget": 500,
+    "totalCost": 465,
+    "remainingBudget": 35,
+    "totalTickets": 75,
+    "distribution": []
+  },
+  "games": [
+    {
+      "numbers": [4, 12, 23, 31, 45, 58]
+    }
+  ]
+}
+```
+
+- **Erros:** `404 Not Found` para configuração inexistente e `422 Unprocessable Content` para orçamento insuficiente ou inválido.
 
 ### Otimização de Configuração
 
@@ -93,11 +317,9 @@ O endpoint de otimização ajusta iterativamente os parâmetros de uma configura
 
 A otimização parte dos valores atualmente armazenados na configuração e persiste os resultados ao final de cada iteração, permitindo que uma execução interrompida possa ser retomada a partir dos últimos parâmetros salvos.
 
-| Método | Endpoint | Descrição |
-|---|---|---|
-| POST | `/api/lottery/optimization/{lotteryConfigId}` | Otimiza os parâmetros da configuração de loteria com base no histórico de sorteios. |
+#### `POST /api/lottery/optimization/{lotteryConfigId}`
 
-O corpo da requisição permite configurar os limites de execução e os critérios de convergência:
+- **Request:** `lotteryConfigId` no path e o objeto abaixo no corpo.
 
 ```json
 {
@@ -110,7 +332,24 @@ O corpo da requisição permite configurar os limites de execução e os critér
 }
 ```
 
+Todos os campos possuem valores padrão no servidor e podem ser omitidos.
+
+- **Response `200 OK`:** objeto `LotteryConfig` atualizado com os parâmetros calculados pela otimização.
+- **Erros:** `404 Not Found` para configuração inexistente, `422 Unprocessable Content` para histórico insuficiente e `500` para falhas internas.
+
 A otimização é experimental e não representa uma previsão dos resultados futuros nem garante aumento da probabilidade de acerto. Em sorteios justos, todas as combinações possuem a mesma probabilidade.
+
+#### Formato de erro estruturado
+
+As respostas de erro da aplicação utilizam o objeto:
+
+```json
+{
+  "code": "NotFound",
+  "type": 404,
+  "message": "Resource not found."
+}
+```
 
 ## Model Context Protocol (MCP)
 

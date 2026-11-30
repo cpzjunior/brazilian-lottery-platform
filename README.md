@@ -4,37 +4,37 @@
 
 A .NET 10 application for managing Brazilian lottery data, generating games, and providing features through REST APIs and the Model Context Protocol (MCP).
 
-The platform does not place bets, purchase tickets, or participate in lottery draws. Its purpose is to provide historical data, calculate game distributions based on budgets, and generate number combinations.
+The platform does not place bets, purchase tickets, or participate in lottery draws. Its purpose is to provide historical data, calculate ticket distributions based on budgets, and generate numerical combinations.
 
 Game generation does not increase the statistical probability of a combination being drawn. In a fair draw, every combination has the same probability, and draws are independent events: previous results do not influence future results.
 
 ## Data Source
 
-Lottery draw history is obtained through the public [LotoGestão API](https://lotogestao.com.br/api/), which provides data for Brazilian lotteries.
+The draw history is retrieved through the public API provided by [LotoGestão](https://lotogestao.com.br/api/), which provides Brazilian lottery data.
 
-Using this API eliminates the need to manually maintain a separate database of updated results. The application imports data from LotoGestão and stores it locally for subsequent use.
+Using this API eliminates the need to manually maintain an independent database of up-to-date results. The application imports data from LotoGestão and stores it locally for subsequent use.
 
 The external provider is queried in two situations:
 
 - **Explicit import:** when the import endpoint is called.
-- **On-demand import:** when a game generation request is made for a lottery configuration whose history contains no records.
+- **On-demand import:** upon the first game generation request for a lottery configuration whose history contains no records.
 
-After import, the history is available locally. Subsequent requests use the stored data without querying the external provider again while history records are available.
+After import, the historical data is available locally. Subsequent requests use the stored data without querying the external provider again as long as historical records are available.
 
-Credit to [LotoGestão](https://lotogestao.com.br/api/) for making the public API and data used by this platform available.
+Credit to [LotoGestão](https://lotogestao.com.br/api/) for making the API and data used by this platform publicly available.
 
 ## Data Persistence
 
 The application supports two storage options, configurable through `appsettings.json`:
 
-- **InMemory:** uses an in-memory database, suitable for development, testing, and running without data persistence.
-- **SQLite:** uses a `.db` file to persist lottery configurations and draw history between executions.
+- **InMemory:** uses an in-memory database, suitable for development, testing, and execution without data persistence.
+- **SQLite:** uses a `.db` file to persist lottery configurations and draw histories across executions.
 
-SQLite is the default provider. The configuration can be changed according to the execution environment.
+The default provider is SQLite. The configuration can be changed according to the execution environment.
 
 Configuration example:
 
-```json id="fginry"
+```json
 {
   "Database": {
     "Provider": "SQLite"
@@ -49,57 +49,279 @@ Configuration example:
 
 ### Health
 
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/health` | Returns the application's health status and the current UTC timestamp. |
+#### `GET /health`
+
+Returns the application's health status and the current UTC timestamp.
+
+- **Request:** no parameters and no body.
+- **Response `200 OK`:**
+
+```json
+{
+  "status": "Healthy",
+  "timestamp": "2026-11-30T15:49:58Z"
+}
+```
 
 ### Lottery Configuration
 
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/api/lottery/config` | Retrieves all lottery configurations. |
-| GET | `/api/lottery/config/{id}` | Retrieves a lottery configuration by identifier. |
-| POST | `/api/lottery/config` | Creates a lottery configuration. |
-| PUT | `/api/lottery/config` | Updates a lottery configuration. |
-| DELETE | `/api/lottery/config/{id}` | Deletes a lottery configuration. |
+#### `GET /api/lottery/config`
+
+Retrieves all lottery configurations.
+
+- **Request:** no parameters and no body.
+- **Response `200 OK`:** list of `LotteryConfig` objects. An object contains `id`, `name`, number and value limits, `basePrice`, game limits, and scoring parameters.
+
+```json
+[
+  {
+    "id": "MegaSena",
+    "name": "Mega-Sena",
+    "minNumbersPerGame": 6,
+    "maxNumbersPerGame": 20,
+    "minValue": 1,
+    "maxValue": 60,
+    "basePrice": 6,
+    "minBins": 3,
+    "maxBins": 6,
+    "minParity": 2,
+    "maxParity": 4,
+    "minRepetition": 0,
+    "maxRepetition": 6,
+    "minSum": 100,
+    "maxSum": 300,
+    "recentWindowSize": 100,
+    "lambda": 0.5,
+    "alpha": 1.0,
+    "beta": 1.0,
+    "gamma": 1.0,
+    "gapEpsilon": 0.001,
+    "delta": 1.0
+  }
+]
+```
+
+#### `GET /api/lottery/config/{id}`
+
+Retrieves a configuration by its identifier.
+
+- **Request:** `id` in the path.
+- **Response `200 OK`:** `LotteryConfig` object.
+- **Error `404 Not Found`:** the configuration does not exist.
+
+#### `POST /api/lottery/config`
+
+Creates a lottery configuration.
+
+- **Request:** `LotteryConfig` object in the body.
+- **Response `201 Created`:** returns the created configuration in the body.
+- **Error `409 Conflict`:** a configuration with the same `id` already exists.
+
+#### `PUT /api/lottery/config`
+
+Updates an existing configuration.
+
+- **Request:** complete `LotteryConfig` object in the body.
+- **Response `204 No Content`:** update completed.
+- **Errors:** `400 Bad Request` for invalid data and `404 Not Found` when the configuration does not exist.
+
+#### `DELETE /api/lottery/config/{id}`
+
+Deletes a configuration by its identifier.
+
+- **Request:** `id` in the path.
+- **Response `204 No Content`:** deletion completed.
+- **Error `404 Not Found`:** the configuration does not exist.
 
 ### Lottery History
 
-All history operations are associated with the lottery configuration identifier (`lotteryConfigId`).
+All history operations are linked to the lottery configuration identifier (`lotteryConfigId`).
 
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/api/lottery/history/{lotteryConfigId}` | Retrieves the entire draw history for the configuration. |
-| GET | `/api/lottery/history/{lotteryConfigId}/{draw}` | Retrieves a specific draw. |
-| GET | `/api/lottery/history/{lotteryConfigId}/latest` | Retrieves the latest draw. |
-| POST | `/api/lottery/history/{lotteryConfigId}` | Adds a draw record. |
-| PUT | `/api/lottery/history/{lotteryConfigId}` | Updates a draw record. |
-| DELETE | `/api/lottery/history/{lotteryConfigId}/{draw}` | Deletes a specific draw. |
-| POST | `/api/lottery/history/{lotteryConfigId}/import` | Imports and replaces the entire configuration history using the external provider. |
+#### `GET /api/lottery/history/{lotteryConfigId}`
+
+Retrieves the entire draw history for the configuration.
+
+- **Request:** `lotteryConfigId` in the path and no body.
+- **Response `200 OK`:** list of `LotteryHistory` objects.
+
+```json
+[
+  {
+    "lotteryConfigId": "MegaSena",
+    "draw": 2690,
+    "numbers": [1, 2, 3, 4, 5, 6]
+  }
+]
+```
+
+- **Error `404 Not Found`:** the configuration does not exist.
+
+#### `GET /api/lottery/history/{lotteryConfigId}/{draw}`
+
+Retrieves a specific draw.
+
+- **Request:** `lotteryConfigId` and `draw` in the path.
+- **Response `200 OK`:** `LotteryHistory` object containing `lotteryConfigId`, `draw`, and `numbers`.
+- **Error `404 Not Found`:** the configuration or draw does not exist.
+
+#### `GET /api/lottery/history/{lotteryConfigId}/latest`
+
+Retrieves the most recent draw.
+
+- **Request:** `lotteryConfigId` in the path.
+- **Response `200 OK`:** `LotteryHistory` object.
+- **Error `404 Not Found`:** no history is available or the configuration does not exist.
+
+#### `POST /api/lottery/history/{lotteryConfigId}`
+
+Adds a draw record.
+
+- **Request:** the object below in the body; `lotteryConfigId` must also be provided in the path.
+
+```json
+{
+  "lotteryConfigId": "MegaSena",
+  "draw": 2690,
+  "numbers": [1, 2, 3, 4, 5, 6]
+}
+```
+
+The `lotteryConfigId` value in the body must match the one in the route.
+
+- **Response `201 Created`:** returns the created draw.
+- **Errors:** `400 Bad Request` when the identifiers differ, `404 Not Found` for a non-existent configuration, and `409 Conflict` when the draw already exists.
+
+#### `PUT /api/lottery/history/{lotteryConfigId}`
+
+Updates an existing draw record.
+
+- **Request:** complete `LotteryHistory` object in the body, with the same `lotteryConfigId` as the route.
+- **Response `204 No Content`:** update completed.
+- **Errors:** `400 Bad Request` when the identifiers differ and `404 Not Found` when the draw does not exist.
+
+#### `DELETE /api/lottery/history/{lotteryConfigId}/{draw}`
+
+Deletes a specific draw.
+
+- **Request:** `lotteryConfigId` and `draw` in the path.
+- **Response `204 No Content`:** deletion completed.
+- **Error `404 Not Found`:** the draw does not exist.
+
+#### `POST /api/lottery/history/{lotteryConfigId}/import`
+
+Imports and replaces the entire configuration history using the external provider.
+
+- **Request:** `lotteryConfigId` in the path and no body.
+- **Response `204 No Content`:** local history replaced by the imported data.
+- **Error `404 Not Found`:** the configuration does not exist.
 
 ### Games
 
-The game endpoints cover combination generation and ticket distribution calculations based on a budget.
+The game endpoints handle combination generation and ticket distribution calculations based on a budget.
 
-| Method | Endpoint | Description |
-|---|---|---|
-| POST | `/api/lottery/game/generate/{lotteryConfigId}` | Generates games based on user-defined criteria. If the configuration history is empty, performs the initial import before generation. |
-| POST | `/api/lottery/game/budget/distribution/{lotteryConfigId}` | Calculates the quantities and ticket sizes for a given budget, minimizing the number of physical tickets. Does not generate numbers. |
-| POST | `/api/lottery/game/budget/generate/{lotteryConfigId}` | Calculates ticket distribution and generates the corresponding games. |
+#### `POST /api/lottery/game/generate/{lotteryConfigId}`
+
+Generates games based on groups defined by number count and quantity. If the history is empty, performs the initial import before generation.
+
+- **Request:** list of objects in the body, containing `numbers` and `quantity`; `lotteryConfigId` in the path.
+
+```json
+[
+  {
+    "numbers": 6,
+    "quantity": 3
+  },
+  {
+    "numbers": 7,
+    "quantity": 2
+  }
+]
+```
+
+Groups with a quantity less than or equal to zero or a number of selections outside the configuration limits are ignored.
+
+- **Response `200 OK`:** list of `LotteryGameResponse` objects.
+
+```json
+[
+  {
+    "numbers": [4, 12, 23, 31, 45, 58]
+  }
+]
+```
+
+- **Errors:** `404 Not Found` for a non-existent configuration and `422 Unprocessable Content` when a valid combination cannot be generated.
+
+#### `POST /api/lottery/game/budget/distribution/{lotteryConfigId}`
+
+Calculates ticket distribution for a budget while minimizing the number of physical tickets. Does not generate numbers.
+
+- **Request:** simple decimal number in the body, for example `500`; `lotteryConfigId` in the path.
+- **Response `200 OK`:**
+
+```json
+{
+  "budget": 500,
+  "totalCost": 465,
+  "remainingBudget": 35,
+  "totalTickets": 75,
+  "distribution": [
+    {
+      "numbers": 6,
+      "unitPrice": 5,
+      "quantity": 72,
+      "subtotal": 360
+    }
+  ]
+}
+```
+
+- **Errors:** `404 Not Found` for a non-existent configuration and `422 Unprocessable Content` for an insufficient or invalid budget.
+
+#### `POST /api/lottery/game/budget/generate/{lotteryConfigId}`
+
+Calculates the distribution and generates the corresponding games.
+
+- **Request:** object containing the budget in the body; `lotteryConfigId` in the path.
+
+```json
+{
+  "budget": 500
+}
+```
+
+- **Response `200 OK`:**
+
+```json
+{
+  "distribution": {
+    "budget": 500,
+    "totalCost": 465,
+    "remainingBudget": 35,
+    "totalTickets": 75,
+    "distribution": []
+  },
+  "games": [
+    {
+      "numbers": [4, 12, 23, 31, 45, 58]
+    }
+  ]
+}
+```
+
+- **Errors:** `404 Not Found` for a non-existent configuration and `422 Unprocessable Content` for an insufficient or invalid budget.
 
 ### Configuration Optimization
 
-The optimization endpoint iteratively adjusts the parameters of a lottery configuration based on historical draw data, using temporal validation to evaluate the results.
+The optimization endpoint iteratively adjusts the parameters of a lottery configuration based on draw history, using temporal validation to evaluate the results.
 
-The optimization starts with the values currently stored in the configuration and persists the results at the end of each iteration, allowing an interrupted execution to resume from the last saved parameters.
+Optimization starts with the values currently stored in the configuration and persists the results at the end of each iteration, allowing an interrupted execution to resume from the last saved parameters.
 
-| Method | Endpoint | Description |
-|---|---|---|
-| POST | `/api/lottery/optimization/{lotteryConfigId}` | Optimizes the lottery configuration parameters based on historical draw data. |
+#### `POST /api/lottery/optimization/{lotteryConfigId}`
 
-The request body allows you to configure the execution limits and convergence criteria:
+- **Request:** `lotteryConfigId` in the path and the object below in the body.
 
-```json id="44k78x"
+```json
 {
   "maxIterations": 20,
   "minimumImprovement": 0.0001,
@@ -110,7 +332,24 @@ The request body allows you to configure the execution limits and convergence cr
 }
 ```
 
+All fields have default values on the server and can be omitted.
+
+- **Response `200 OK`:** updated `LotteryConfig` object with the parameters calculated by the optimization process.
+- **Errors:** `404 Not Found` for a non-existent configuration, `422 Unprocessable Content` for insufficient history, and `500` for internal failures.
+
 Optimization is experimental and does not represent a prediction of future results or guarantee an increased probability of winning. In fair draws, all combinations have the same probability.
+
+#### Structured Error Format
+
+The application's error responses use the following object:
+
+```json
+{
+  "code": "NotFound",
+  "type": 404,
+  "message": "Resource not found."
+}
+```
 
 ## Model Context Protocol (MCP)
 
@@ -122,17 +361,17 @@ The MCP server and REST API share the same application and domain logic, avoidin
 
 Run the application from the repository root:
 
-```bash id="3itwov"
+```bash
 dotnet run --project src/BrazilianLotteryPlatform
 ```
 
 The application uses the HTTPS profile configured in the project.
 
-## Running Tests
+## Running the Tests
 
 Run the tests from the repository root:
 
-```bash id="hqcxgh"
+```bash
 dotnet test
 ```
 
@@ -144,8 +383,8 @@ To contribute to this project:
 
 1. Fork the repository.
 2. Create a branch for your changes.
-3. Implement your changes and ensure that the project builds successfully.
-4. Run the existing tests and add new tests where applicable.
+3. Implement your changes and ensure that the project builds correctly.
+4. Run the existing tests and add new tests when applicable.
 5. Submit a Pull Request describing your changes.
 
 To report bugs, request features, or ask questions, open an issue.
