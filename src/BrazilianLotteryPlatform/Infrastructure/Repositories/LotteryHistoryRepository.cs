@@ -2,6 +2,7 @@
 using BrazilianLotteryPlatform.Domain.Entities;
 using BrazilianLotteryPlatform.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
@@ -21,7 +22,7 @@ public class LotteryHistoryRepository(
         int draw,
         CancellationToken cancellationToken = default)
     {
-        var lotteryHistory = await context.LotteryHistories
+        LotteryHistory lotteryHistory = await context.LotteryHistories
             .FindAsync([lotteryConfigId, draw], cancellationToken);
 
         if (lotteryHistory is null)
@@ -82,11 +83,21 @@ public class LotteryHistoryRepository(
         IEnumerable<LotteryHistory> lotteryHistories,
         CancellationToken cancellationToken = default)
     {
-        await context.LotteryHistories.AddRangeAsync(
-            lotteryHistories,
+        string lotteryConfigId = lotteryHistories.First().LotteryConfigId;
+
+        await using IDbContextTransaction transaction = await context.Database.BeginTransactionAsync(
             cancellationToken);
 
+        await context.LotteryHistories
+            .Where(x => x.LotteryConfigId == lotteryConfigId)
+            .ExecuteDeleteAsync(cancellationToken);
+
+        await context.LotteryHistories.AddRangeAsync(
+            lotteryHistories, cancellationToken);
+
         await context.SaveChangesAsync(cancellationToken);
+
+        await transaction.CommitAsync(cancellationToken);
     }
 
     /// <inheritdoc />

@@ -41,7 +41,7 @@ public interface ILotteryHistoryRepository
         CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// Inserts multiple draw history entries.
+    /// Replaces the existing draw history with multiple entries.
     /// </summary>
     Task InsertRange(
         IEnumerable<LotteryHistory> lotteryHistories,
