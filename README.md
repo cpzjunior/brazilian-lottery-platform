@@ -87,6 +87,31 @@ The game endpoints cover combination generation and ticket distribution calculat
 | POST | `/api/lottery/game/budget/distribution/{lotteryConfigId}` | Calculates the quantities and ticket sizes for a given budget, minimizing the number of physical tickets. Does not generate numbers. |
 | POST | `/api/lottery/game/budget/generate/{lotteryConfigId}` | Calculates ticket distribution and generates the corresponding games. |
 
+### Configuration Optimization
+
+The optimization endpoint iteratively adjusts the parameters of a lottery configuration based on historical draw data, using temporal validation to evaluate the results.
+
+The optimization starts with the values currently stored in the configuration and persists the results at the end of each iteration, allowing an interrupted execution to resume from the last saved parameters.
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/api/lottery/optimization/{lotteryConfigId}` | Optimizes the lottery configuration parameters based on historical draw data. |
+
+The request body allows you to configure the execution limits and convergence criteria:
+
+```json id="44k78x"
+{
+  "maxIterations": 20,
+  "minimumImprovement": 0.0001,
+  "convergenceTolerance": 0.001,
+  "integerConvergenceTolerance": 1,
+  "gamesPerDraw": 1,
+  "randomSeed": 12345
+}
+```
+
+Optimization is experimental and does not represent a prediction of future results or guarantee an increased probability of winning. In fair draws, all combinations have the same probability.
+
 ## Model Context Protocol (MCP)
 
 The MCP server provides lottery features through the `/mcp` endpoint for MCP-compatible clients.
