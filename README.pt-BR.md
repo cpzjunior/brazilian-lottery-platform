@@ -83,9 +83,9 @@ Os endpoints de jogos concentram a geração de combinações e o cálculo da di
 
 | Método | Endpoint | Descrição |
 |---|---|---|
-| POST | `/api/lottery/game/generate/{lotteryType}` | Gera jogos com base nos critérios definidos pelo usuário. Caso o histórico da configuração esteja vazio, realiza a importação inicial antes da geração. |
-| POST | `/api/lottery/game/budget/distribution/{lotteryType}` | Calcula as quantidades e os tamanhos dos bilhetes para um determinado orçamento, minimizando o número de bilhetes físicos. Não gera números. |
-| POST | `/api/lottery/game/budget/generate/{lotteryType}` | Calcula a distribuição dos bilhetes e gera os jogos correspondentes. |
+| POST | `/api/lottery/game/generate/{lotteryConfigId}` | Gera jogos com base nos critérios definidos pelo usuário. Caso o histórico da configuração esteja vazio, realiza a importação inicial antes da geração. |
+| POST | `/api/lottery/game/budget/distribution/{lotteryConfigId}` | Calcula as quantidades e os tamanhos dos bilhetes para um determinado orçamento, minimizando o número de bilhetes físicos. Não gera números. |
+| POST | `/api/lottery/game/budget/generate/{lotteryConfigId}` | Calcula a distribuição dos bilhetes e gera os jogos correspondentes. |
 
 ## Model Context Protocol (MCP)
 

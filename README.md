@@ -83,9 +83,9 @@ The game endpoints cover combination generation and ticket distribution calculat
 
 | Method | Endpoint | Description |
 |---|---|---|
-| POST | `/api/lottery/game/generate/{lotteryType}` | Generates games based on user-defined criteria. If the configuration history is empty, performs the initial import before generation. |
-| POST | `/api/lottery/game/budget/distribution/{lotteryType}` | Calculates the quantities and ticket sizes for a given budget, minimizing the number of physical tickets. Does not generate numbers. |
-| POST | `/api/lottery/game/budget/generate/{lotteryType}` | Calculates ticket distribution and generates the corresponding games. |
+| POST | `/api/lottery/game/generate/{lotteryConfigId}` | Generates games based on user-defined criteria. If the configuration history is empty, performs the initial import before generation. |
+| POST | `/api/lottery/game/budget/distribution/{lotteryConfigId}` | Calculates the quantities and ticket sizes for a given budget, minimizing the number of physical tickets. Does not generate numbers. |
+| POST | `/api/lottery/game/budget/generate/{lotteryConfigId}` | Calculates ticket distribution and generates the corresponding games. |
 
 ## Model Context Protocol (MCP)
 
