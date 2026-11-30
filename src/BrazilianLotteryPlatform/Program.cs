@@ -24,7 +24,8 @@ builder.Services
     .WithTools<HealthTools>()
     .WithTools<LotteryConfigTools>()
     .WithTools<LotteryGameTools>()
-    .WithTools<LotteryHistoryTools>();
+    .WithTools<LotteryHistoryTools>()
+    .WithTools<LotteryOptimizationTools>();
 
 WebApplication app = builder.Build();
 

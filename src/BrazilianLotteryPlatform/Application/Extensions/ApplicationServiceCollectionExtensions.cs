@@ -22,6 +22,7 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<ILotteryConfigService, LotteryConfigService>();
         services.AddScoped<ILotteryHistoryService, LotteryHistoryService>();
         services.AddScoped<ILotteryGameService, LotteryGameService>();
+        services.AddScoped<ILotteryOptimizationService, LotteryOptimizationService>();
 
         return services;
     }

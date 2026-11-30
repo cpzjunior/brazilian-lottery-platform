@@ -24,16 +24,20 @@ public static class LotteryNumberHelper
     /// <param name="scoreList">Numbers with their associated scores.</param>
     /// <param name="numberOfGames">Number of games to generate.</param>
     /// <param name="numbersPerGame">Number of selections in each game. Defaults to the configured minimum.</param>
+    /// <param name="random">The random number generator.</param>
     /// <returns>A collection of unique games represented as sets of numbers.</returns>
     public static IReadOnlyList<HashSet<int>> GenerateLotteryNumbers(
         LotteryConfig config,
         IEnumerable<LotteryHistory> historyList,
         IEnumerable<NumberScore> scoreList,
         int numberOfGames,
-        int? numbersPerGame = null)
+        int? numbersPerGame = null,
+        Random random = null)
     {
         if (numberOfGames <= 0)
             return [];
+
+        random ??= Random.Shared;
 
         int gameSize = numbersPerGame ?? config.MinNumbersPerGame;
 
@@ -71,7 +75,7 @@ public static class LotteryNumberHelper
              attempt < maximumAttempts && games.Count < numberOfGames;
              attempt++)
         {
-            HashSet<int> game = SelectWeightedNumbers(scores, gameSize);
+            HashSet<int> game = SelectWeightedNumbers(scores, gameSize, random);
 
             if (game.Count != gameSize)
                 continue;
@@ -107,10 +111,12 @@ public static class LotteryNumberHelper
     /// </summary>
     /// <param name="scores">The available numbers and their scores.</param>
     /// <param name="count">The number of selections required.</param>
+    /// <param name="random">The random number generator.</param>
     /// <returns>A set containing the selected numbers.</returns>
     private static HashSet<int> SelectWeightedNumbers(
         IReadOnlyList<NumberScore> scores,
-        int count)
+        int count,
+        Random random)
     {
         List<(int Number, double Weight)> candidates = scores
             .Select(score => (
@@ -130,11 +136,11 @@ public static class LotteryNumberHelper
 
             if (totalWeight <= 0 || !double.IsFinite(totalWeight))
             {
-                selectedIndex = Random.Shared.Next(candidates.Count);
+                selectedIndex = random.Next(candidates.Count);
             }
             else
             {
-                double threshold = Random.Shared.NextDouble() * totalWeight;
+                double threshold = random.NextDouble() * totalWeight;
                 double cumulative = 0;
 
                 selectedIndex = candidates.Count - 1;
@@ -266,56 +272,5 @@ public static class LotteryNumberHelper
     private static string CreateGameKey(HashSet<int> game)
     {
         return string.Join(",", game.Order());
-    }
-
-    /// <summary>
-    /// Generates a set of unique random numbers.
-    /// </summary>
-    /// <param name="count">Amount of numbers to generate.</param>
-    /// <param name="minValue">Minimum value, inclusive.</param>
-    /// <param name="maxValue">Maximum value, inclusive.</param>
-    /// <returns>A set containing unique random numbers.</returns>
-    public static HashSet<int> GenerateRandomNumbers(
-        int count,
-        int minValue,
-        int maxValue)
-    {
-        ValidateInput(count, minValue, maxValue);
-
-        HashSet<int> numbers = [];
-
-        while (numbers.Count < count)
-        {
-            int number = (int)Random.Shared.NextInt64(
-                minValue,
-                (long)maxValue + 1);
-
-            numbers.Add(number);
-        }
-
-        return numbers;
-    }
-
-    /// <summary>
-    /// Validates input parameters for random number generation.
-    /// </summary>
-    /// <param name="count">Amount of numbers to generate.</param>
-    /// <param name="minValue">Minimum possible value.</param>
-    /// <param name="maxValue">Maximum possible value.</param>
-    private static void ValidateInput(
-        int count,
-        int minValue,
-        int maxValue)
-    {
-        if (count <= 0)
-            throw new ArgumentOutOfRangeException(nameof(count));
-
-        if (minValue > maxValue)
-            throw new ArgumentException(
-                "Minimum value cannot exceed maximum value.");
-
-        if ((long)count > (long)maxValue - minValue + 1)
-            throw new ArgumentException(
-                "Count cannot exceed the available range.");
     }
 }
