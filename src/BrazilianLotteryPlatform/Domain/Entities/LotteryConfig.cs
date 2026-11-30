@@ -39,4 +39,79 @@ public class LotteryConfig
     /// Gets the price of a standard ticket with the minimum number of selected numbers.
     /// </summary>
     public decimal BasePrice { get; init; }
+
+    /// <summary>
+    /// Gets or sets the minimum number of bins.
+    /// </summary>
+    public int MinBins { get; set; }
+
+    /// <summary>
+    /// Gets or sets the maximum number of bins.
+    /// </summary>
+    public int MaxBins { get; set; }
+
+    /// <summary>
+    /// Gets or sets the minimum number of even numbers.
+    /// </summary>
+    public int MinParity { get; set; }
+
+    /// <summary>
+    /// Gets or sets the maximum number of even numbers.
+    /// </summary>
+    public int MaxParity { get; set; }
+
+    /// <summary>
+    /// Gets or sets the minimum number of repeated numbers from the previous draw.
+    /// </summary>
+    public int MinRepetition { get; set; }
+
+    /// <summary>
+    /// Gets or sets the maximum number of repeated numbers from the previous draw.
+    /// </summary>
+    public int MaxRepetition { get; set; }
+
+    /// <summary>
+    /// Gets or sets the minimum sum of selected numbers.
+    /// </summary>
+    public int MinSum { get; set; }
+
+    /// <summary>
+    /// Gets or sets the maximum sum of selected numbers.
+    /// </summary>
+    public int MaxSum { get; set; }
+
+    /// <summary>
+    /// Gets or sets the number of recent draws considered in the analysis.
+    /// </summary>
+    public int RecentWindowSize { get; set; }
+
+    /// <summary>
+    /// Gets or sets the local frequency weight.
+    /// </summary>
+    public double Lambda { get; set; }
+
+    /// <summary>
+    /// Gets or sets the frequency score exponent.
+    /// </summary>
+    public double Alpha { get; set; }
+
+    /// <summary>
+    /// Gets or sets the gap score exponent.
+    /// </summary>
+    public double Beta { get; set; }
+
+    /// <summary>
+    /// Gets or sets the conditional probability exponent.
+    /// </summary>
+    public double Gamma { get; set; }
+
+    /// <summary>
+    /// Gets or sets the minimum gap value used in the logarithmic calculation.
+    /// </summary>
+    public double GapEpsilon { get; set; }
+
+    /// <summary>
+    /// Gets or sets the Markov probability exponent.
+    /// </summary>
+    public double Delta { get; set; }
 }

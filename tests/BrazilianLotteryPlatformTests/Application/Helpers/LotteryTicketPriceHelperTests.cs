@@ -9,6 +9,33 @@ namespace BrazilianLotteryPlatformTests.Application.Helpers
     public class LotteryTicketPriceHelperTests
     {
         /// <summary>
+        /// Verifies that Loto Facil ticket prices are generated correctly.
+        /// </summary>
+        [Fact]
+        public void GeneratePrices_LotoFacil_ReturnsExpectedPrices()
+        {
+            // Arrange
+            List<LotteryTicketPrice> expectedPrices = new List<LotteryTicketPrice>
+            {
+                new(15, 3.50m),
+                new(16, 56.00m),
+                new(17, 476.00m),
+                new(18, 2856.00m),
+                new(19, 13566.00m),
+                new(20, 54264.00m),
+            };
+
+            // Act
+            IReadOnlyList<LotteryTicketPrice> actualPrices = LotteryTicketPriceHelper.GeneratePrices(
+                minNumbersPerGame: 15,
+                maxNumbersPerGame: 20,
+                basePrice: 3.50m);
+
+            // Assert
+            Assert.Equal(expectedPrices, actualPrices);
+        }
+
+        /// <summary>
         /// Verifies that Mega-Sena ticket prices are generated correctly.
         /// </summary>
         [Fact]
