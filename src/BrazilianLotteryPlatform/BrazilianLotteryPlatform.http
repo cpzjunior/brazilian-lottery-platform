@@ -121,20 +121,22 @@ Accept: application/json
 
 
 ### Add a historical draw
-POST {{baseUrl}}/api/lottery/history/{{testConfigId}}
+POST {{baseUrl}}/api/lottery/history
 Content-Type: application/json
 
 {
+  "lotteryConfigId": "{{testConfigId}}",
   "draw": 1,
   "numbers": [4, 12, 23, 31, 45, 58]
 }
 
 
 ### Update a historical draw
-PUT {{baseUrl}}/api/lottery/history/{{testConfigId}}
+PUT {{baseUrl}}/api/lottery/history
 Content-Type: application/json
 
 {
+  "lotteryConfigId": "{{testConfigId}}",
   "draw": 1,
   "numbers": [5, 13, 24, 32, 46, 59]
 }

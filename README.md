@@ -172,11 +172,11 @@ Retrieves the most recent draw.
 - **Response `200 OK`:** `LotteryHistory` object.
 - **Error `404 Not Found`:** no history is available or the configuration does not exist.
 
-#### `POST /api/lottery/history/{lotteryConfigId}`
+#### `POST /api/lottery/history`
 
 Adds a draw record.
 
-- **Request:** the object below in the body; `lotteryConfigId` must also be provided in the path.
+- **Request:** complete `LotteryHistory` object in the body, including `lotteryConfigId`.
 
 ```json
 {
@@ -186,18 +186,25 @@ Adds a draw record.
 }
 ```
 
-The `lotteryConfigId` value in the body must match the one in the route.
-
 - **Response `201 Created`:** returns the created draw.
-- **Errors:** `400 Bad Request` when the identifiers differ, `404 Not Found` for a non-existent configuration, and `409 Conflict` when the draw already exists.
+- **Errors:** `404 Not Found` for a non-existent configuration and `409 Conflict` when the draw already exists.
 
-#### `PUT /api/lottery/history/{lotteryConfigId}`
+#### `PUT /api/lottery/history`
 
 Updates an existing draw record.
 
-- **Request:** complete `LotteryHistory` object in the body, with the same `lotteryConfigId` as the route.
+- **Request:** complete `LotteryHistory` object in the body, including `lotteryConfigId`.
+
+```json
+{
+  "lotteryConfigId": "MegaSena",
+  "draw": 2690,
+  "numbers": [1, 2, 3, 4, 5, 6]
+}
+```
+
 - **Response `204 No Content`:** update completed.
-- **Errors:** `400 Bad Request` when the identifiers differ and `404 Not Found` when the draw does not exist.
+- **Errors:** `404 Not Found` when the configuration or draw does not exist.
 
 #### `DELETE /api/lottery/history/{lotteryConfigId}/{draw}`
 

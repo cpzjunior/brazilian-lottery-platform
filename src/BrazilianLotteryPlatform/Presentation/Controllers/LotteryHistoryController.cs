@@ -14,7 +14,7 @@ namespace BrazilianLotteryPlatform.Presentation.Controllers;
 /// Provides endpoints for managing lottery draw history.
 /// </summary>
 [ApiController]
-[Route("api/lottery/history/{lotteryConfigId}")]
+[Route("api/lottery/history")]
 public class LotteryHistoryController : ControllerBase
 {
     private readonly ILotteryHistoryService _lotteryHistoryService;
@@ -32,7 +32,6 @@ public class LotteryHistoryController : ControllerBase
     /// <summary>
     /// Creates a lottery draw history entry.
     /// </summary>
-    /// <param name="lotteryConfigId">The lottery configuration identifier.</param>
     /// <param name="lotteryHistory">The draw history entry to create.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     [HttpPost]
@@ -40,15 +39,9 @@ public class LotteryHistoryController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> Create(
-        string lotteryConfigId,
         [FromBody] LotteryHistory lotteryHistory,
         CancellationToken cancellationToken)
     {
-        if (lotteryHistory.LotteryConfigId != lotteryConfigId)
-        {
-            return BadRequest();
-        }
-
         ResultEmpty result = await _lotteryHistoryService.Create(
             lotteryHistory, cancellationToken);
 
@@ -59,7 +52,7 @@ public class LotteryHistoryController : ControllerBase
 
         return CreatedAtAction(
             nameof(GetByDraw),
-            new { lotteryConfigId, draw = lotteryHistory.Draw },
+            new { lotteryConfigId = lotteryHistory.LotteryConfigId, draw = lotteryHistory.Draw },
             lotteryHistory);
     }
 
@@ -69,7 +62,7 @@ public class LotteryHistoryController : ControllerBase
     /// <param name="lotteryConfigId">The lottery configuration identifier.</param>
     /// <param name="draw">The draw identifier.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
-    [HttpDelete("{draw:int}")]
+    [HttpDelete("{lotteryConfigId}/{draw:int}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Delete(
@@ -94,7 +87,7 @@ public class LotteryHistoryController : ControllerBase
     /// <param name="lotteryConfigId">The lottery configuration identifier.</param>
     /// <param name="draw">The draw identifier.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
-    [HttpGet("{draw:int}")]
+    [HttpGet("{lotteryConfigId}/{draw:int}")]
     [ProducesResponseType(typeof(LotteryHistory), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> GetByDraw(
@@ -118,7 +111,7 @@ public class LotteryHistoryController : ControllerBase
     /// </summary>
     /// <param name="lotteryConfigId">The lottery configuration identifier.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
-    [HttpGet("latest")]
+    [HttpGet("{lotteryConfigId}/latest")]
     [ProducesResponseType(typeof(LotteryHistory), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> GetLatest(
@@ -141,7 +134,7 @@ public class LotteryHistoryController : ControllerBase
     /// </summary>
     /// <param name="lotteryConfigId">The lottery configuration identifier.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
-    [HttpPost("import")]
+    [HttpPost("{lotteryConfigId}/import")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Import(
@@ -164,7 +157,7 @@ public class LotteryHistoryController : ControllerBase
     /// </summary>
     /// <param name="lotteryConfigId">The lottery configuration identifier.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
-    [HttpGet]
+    [HttpGet("{lotteryConfigId}")]
     [ProducesResponseType(typeof(IReadOnlyList<LotteryHistory>), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> List(
@@ -185,7 +178,6 @@ public class LotteryHistoryController : ControllerBase
     /// <summary>
     /// Updates an existing lottery draw history entry.
     /// </summary>
-    /// <param name="lotteryConfigId">The lottery configuration identifier.</param>
     /// <param name="lotteryHistory">The updated draw history entry.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     [HttpPut]
@@ -193,15 +185,9 @@ public class LotteryHistoryController : ControllerBase
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Update(
-        string lotteryConfigId,
         [FromBody] LotteryHistory lotteryHistory,
         CancellationToken cancellationToken)
     {
-        if (lotteryHistory.LotteryConfigId != lotteryConfigId)
-        {
-            return BadRequest();
-        }
-
         ResultEmpty result = await _lotteryHistoryService.Update(
             lotteryHistory, cancellationToken);
 

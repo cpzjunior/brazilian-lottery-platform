@@ -172,11 +172,11 @@ Recupera o sorteio mais recente.
 - **Response `200 OK`:** objeto `LotteryHistory`.
 - **Erro `404 Not Found`:** não há histórico ou a configuração não existe.
 
-#### `POST /api/lottery/history/{lotteryConfigId}`
+#### `POST /api/lottery/history`
 
 Adiciona um registro de sorteio.
 
-- **Request:** o objeto abaixo no corpo; `lotteryConfigId` também deve ser informado no path.
+- **Request:** objeto `LotteryHistory` completo no corpo, incluindo `lotteryConfigId`.
 
 ```json
 {
@@ -186,18 +186,25 @@ Adiciona um registro de sorteio.
 }
 ```
 
-O valor de `lotteryConfigId` no corpo deve ser igual ao da rota.
-
 - **Response `201 Created`:** retorna o sorteio criado.
-- **Erros:** `400 Bad Request` quando os identificadores divergem, `404 Not Found` para configuração inexistente e `409 Conflict` para sorteio já existente.
+- **Erros:** `404 Not Found` para configuração inexistente e `409 Conflict` para sorteio já existente.
 
-#### `PUT /api/lottery/history/{lotteryConfigId}`
+#### `PUT /api/lottery/history`
 
 Atualiza um registro de sorteio existente.
 
-- **Request:** objeto `LotteryHistory` completo no corpo, com o mesmo `lotteryConfigId` da rota.
+- **Request:** objeto `LotteryHistory` completo no corpo, incluindo `lotteryConfigId`.
+
+```json
+{
+  "lotteryConfigId": "MegaSena",
+  "draw": 2690,
+  "numbers": [1, 2, 3, 4, 5, 6]
+}
+```
+
 - **Response `204 No Content`:** atualização concluída.
-- **Erros:** `400 Bad Request` quando os identificadores divergem e `404 Not Found` quando o sorteio não existe.
+- **Erros:** `404 Not Found` quando a configuração ou o sorteio não existe.
 
 #### `DELETE /api/lottery/history/{lotteryConfigId}/{draw}`
 
