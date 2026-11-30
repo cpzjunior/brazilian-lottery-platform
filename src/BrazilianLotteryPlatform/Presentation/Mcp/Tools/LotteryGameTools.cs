@@ -1,8 +1,11 @@
 ﻿
 using BrazilianLotteryPlatform.Application.Common.Results;
+using BrazilianLotteryPlatform.Application.Contracts.Requests;
+using BrazilianLotteryPlatform.Application.Contracts.Responses;
 using BrazilianLotteryPlatform.Application.Interfaces.Services;
 using BrazilianLotteryPlatform.Domain.ValueObjects;
 using ModelContextProtocol.Server;
+using System.Collections.Generic;
 using System.ComponentModel;
 using System.Threading;
 using System.Threading.Tasks;
@@ -32,6 +35,46 @@ public class LotteryGameTools(ILotteryGameService lotteryGameService)
         return lotteryGameService.DistributeBudget(
             lotteryConfigId,
             budget,
+            cancellationToken);
+    }
+
+    /// <summary>
+    /// Generates lottery games based on the requested game groups.
+    /// </summary>
+    /// <param name="lotteryConfigId">The lottery configuration identifier.</param>
+    /// <param name="requests">The requested game groups.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The generated lottery games.</returns>
+    [McpServerTool]
+    [Description("Generates lottery games using the requested number of numbers and game quantities for each group.")]
+    public Task<Result<IReadOnlyList<LotteryGameResponse>>> Generate(
+        [Description("The lottery configuration identifier.")] string lotteryConfigId,
+        [Description("The requested game groups, each containing the number of selected numbers and the quantity of games.")] IReadOnlyList<LotteryGameRequest> requests,
+        CancellationToken cancellationToken = default)
+    {
+        return lotteryGameService.Generate(
+            lotteryConfigId,
+            requests,
+            cancellationToken);
+    }
+
+    /// <summary>
+    /// Generates lottery games based on the specified budget.
+    /// </summary>
+    /// <param name="lotteryConfigId">The lottery configuration identifier.</param>
+    /// <param name="request">The budget generation request.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The budget distribution and generated games.</returns>
+    [McpServerTool]
+    [Description("Calculates a ticket distribution for the available budget and generates the corresponding lottery games.")]
+    public Task<Result<LotteryBudgetGameResultResponse>> GenerateByBudget(
+        [Description("The lottery configuration identifier.")] string lotteryConfigId,
+        [Description("The budget available for generating lottery games.")] LotteryBudgetGameRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        return lotteryGameService.GenerateByBudget(
+            lotteryConfigId,
+            request,
             cancellationToken);
     }
 }

@@ -1,6 +1,7 @@
-﻿
+﻿using BrazilianLotteryPlatform.Application.Contracts.Requests;
 using BrazilianLotteryPlatform.Application.Interfaces.Services;
 using Microsoft.AspNetCore.Mvc;
+using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -30,6 +31,58 @@ public class LotteryGameController(
         var result = await lotteryGameService.DistributeBudget(
             lotteryConfigId,
             budget,
+            cancellationToken);
+
+        if (!result.IsSuccess)
+        {
+            return StatusCode((int)result.Error!.Type, result.Error);
+        }
+
+        return Ok(result.Value);
+    }
+
+    /// <summary>
+    /// Generates lottery games based on the requested game groups.
+    /// </summary>
+    /// <param name="lotteryConfigId">The lottery configuration identifier.</param>
+    /// <param name="requests">The requested game groups.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The generated lottery games.</returns>
+    [HttpPost("generate/{lotteryConfigId}")]
+    public async Task<IActionResult> Generate(
+        [FromRoute] string lotteryConfigId,
+        [FromBody] IReadOnlyList<LotteryGameRequest> requests,
+        CancellationToken cancellationToken)
+    {
+        var result = await lotteryGameService.Generate(
+            lotteryConfigId,
+            requests,
+            cancellationToken);
+
+        if (!result.IsSuccess)
+        {
+            return StatusCode((int)result.Error!.Type, result.Error);
+        }
+
+        return Ok(result.Value);
+    }
+
+    /// <summary>
+    /// Generates lottery games based on the specified budget.
+    /// </summary>
+    /// <param name="lotteryConfigId">The lottery configuration identifier.</param>
+    /// <param name="request">The budget generation request.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The budget distribution and generated games.</returns>
+    [HttpPost("budget/generate/{lotteryConfigId}")]
+    public async Task<IActionResult> GenerateByBudget(
+        [FromRoute] string lotteryConfigId,
+        [FromBody] LotteryBudgetGameRequest request,
+        CancellationToken cancellationToken)
+    {
+        var result = await lotteryGameService.GenerateByBudget(
+            lotteryConfigId,
+            request,
             cancellationToken);
 
         if (!result.IsSuccess)
