@@ -15,7 +15,7 @@ builder.Services.AddOpenApi();
 
 builder.Services
     .AddDatabase(builder.Configuration)
-    .AddInfrastructure()
+    .AddInfrastructure(builder.Configuration)
     .AddApplication()
     .AddMcpServer()
     .WithHttpTransport(options =>

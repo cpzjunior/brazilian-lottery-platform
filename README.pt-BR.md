@@ -2,11 +2,48 @@
 
 # Plataforma de Loterias Brasileiras
 
-Uma aplicação .NET 10 para gerenciar dados de loterias brasileiras, gerar jogos e disponibilizar acesso por meio de APIs REST e do Model Context Protocol (MCP).
+Uma aplicação .NET 10 para gerenciar dados de loterias brasileiras, gerar jogos e disponibilizar funcionalidades por meio de APIs REST e do Model Context Protocol (MCP).
 
-A plataforma não realiza apostas, não compra bilhetes e não participa de concursos. Seu propósito é disponibilizar dados, calcular distribuições de jogos com base em orçamentos e gerar combinações numéricas.
+A plataforma não realiza apostas, não compra bilhetes e não participa de concursos. Seu propósito é disponibilizar dados históricos, calcular distribuições de jogos com base em orçamentos e gerar combinações numéricas.
 
 A geração de jogos não aumenta a probabilidade estatística de uma combinação ser sorteada. Em um sorteio justo, cada combinação possui a mesma probabilidade, e os concursos são eventos independentes: resultados anteriores não influenciam resultados futuros.
+
+## Fonte de Dados
+
+O histórico de sorteios é obtido por meio da API pública do [LotoGestão](https://lotogestao.com.br/api/), que disponibiliza dados das loterias brasileiras.
+
+O uso dessa API evita a necessidade de manter manualmente uma base própria de resultados atualizados. A aplicação importa os dados do LotoGestão e os armazena localmente para utilização posterior.
+
+A consulta ao provedor externo ocorre em duas situações:
+
+- **Importação explícita:** quando o endpoint de importação é chamado.
+- **Importação sob demanda:** na primeira solicitação de geração de jogos para uma configuração de loteria cujo histórico ainda não possui registros.
+
+Após a importação, o histórico fica disponível localmente. As chamadas seguintes utilizam os dados armazenados, sem consultar novamente o provedor externo enquanto houver histórico disponível.
+
+Créditos ao [LotoGestão](https://lotogestao.com.br/api/) pela disponibilização pública da API e dos dados utilizados pela plataforma.
+
+## Persistência de Dados
+
+A aplicação suporta duas opções de armazenamento, configuráveis por meio do `appsettings.json`:
+
+- **InMemory:** utiliza um banco de dados em memória, adequado para desenvolvimento, testes e execução sem persistência dos dados.
+- **SQLite:** utiliza um arquivo `.db` para persistir as configurações de loteria e os históricos de sorteios entre execuções.
+
+O provedor padrão é o SQLite. A configuração pode ser alterada conforme o ambiente de execução.
+
+Exemplo de configuração:
+
+```json
+{
+  "Database": {
+    "Provider": "SQLite"
+  },
+  "ConnectionStrings": {
+    "BrazilianLotteryPlatform": "Data Source=Infrastructure/Data/brazilian-lottery.db"
+  }
+}
+```
 
 ## Endpoints da API REST
 
@@ -14,7 +51,7 @@ A geração de jogos não aumenta a probabilidade estatística de uma combinaç�
 
 | Método | Endpoint | Descrição |
 |---|---|---|
-| GET | `/health` | Retorna o status de health da aplicação e o timestamp atual em UTC. |
+| GET | `/health` | Retorna o status de saúde da aplicação e o timestamp atual em UTC. |
 
 ### Configuração de Loteria
 
@@ -23,29 +60,30 @@ A geração de jogos não aumenta a probabilidade estatística de uma combinaç�
 | GET | `/api/lottery/config` | Recupera todas as configurações de loteria. |
 | GET | `/api/lottery/config/{id}` | Recupera uma configuração de loteria pelo identificador. |
 | POST | `/api/lottery/config` | Cria uma configuração de loteria. |
-| PUT | `/api/lottery/config/{id}` | Atualiza uma configuração de loteria. |
+| PUT | `/api/lottery/config` | Atualiza uma configuração de loteria. |
 | DELETE | `/api/lottery/config/{id}` | Exclui uma configuração de loteria. |
 
 ### Histórico de Loterias
 
-| Método | Endpoint | Descrição |
-|---|---|---|
-| GET | `/api/lottery/history/{lotteryType}` | Recupera todo o histórico de sorteios. |
-| GET | `/api/lottery/history/{lotteryType}/{drawId}` | Recupera um sorteio específico. |
-| GET | `/api/lottery/history/latest/{lotteryType}` | Recupera o sorteio mais recente. |
-| POST | `/api/lottery/history/{lotteryType}` | Adiciona ou atualiza os resultados dos sorteios. |
-| POST | `/api/lottery/history/import/{lotteryType}` | Importa o histórico de sorteios a partir de um arquivo CSV. |
-
-### Geração de Jogos
+Todas as operações de histórico são vinculadas ao identificador da configuração de loteria (`lotteryConfigId`).
 
 | Método | Endpoint | Descrição |
 |---|---|---|
-| POST | `/api/lottery/game/generate/{lotteryType}` | Gera jogos com base em critérios definidos pelo usuário. |
+| GET | `/api/lottery/history/{lotteryConfigId}` | Recupera todo o histórico de sorteios da configuração. |
+| GET | `/api/lottery/history/{lotteryConfigId}/{draw}` | Recupera um sorteio específico. |
+| GET | `/api/lottery/history/{lotteryConfigId}/latest` | Recupera o sorteio mais recente. |
+| POST | `/api/lottery/history/{lotteryConfigId}` | Adiciona um registro de sorteio. |
+| PUT | `/api/lottery/history/{lotteryConfigId}` | Atualiza um registro de sorteio. |
+| DELETE | `/api/lottery/history/{lotteryConfigId}/{draw}` | Exclui um sorteio específico. |
+| POST | `/api/lottery/history/{lotteryConfigId}/import` | Importa e substitui todo o histórico da configuração utilizando o provedor externo. |
 
-### Distribuição de Jogos Baseada em Orçamento
+### Jogos
+
+Os endpoints de jogos concentram a geração de combinações e o cálculo da distribuição de bilhetes com base em um orçamento.
 
 | Método | Endpoint | Descrição |
 |---|---|---|
+| POST | `/api/lottery/game/generate/{lotteryType}` | Gera jogos com base nos critérios definidos pelo usuário. Caso o histórico da configuração esteja vazio, realiza a importação inicial antes da geração. |
 | POST | `/api/lottery/game/budget/distribution/{lotteryType}` | Calcula as quantidades e os tamanhos dos bilhetes para um determinado orçamento, minimizando o número de bilhetes físicos. Não gera números. |
 | POST | `/api/lottery/game/budget/generate/{lotteryType}` | Calcula a distribuição dos bilhetes e gera os jogos correspondentes. |
 
@@ -53,7 +91,7 @@ A geração de jogos não aumenta a probabilidade estatística de uma combinaç�
 
 O servidor MCP disponibiliza funcionalidades de loteria por meio do endpoint `/mcp` para clientes compatíveis com MCP.
 
-O servidor MCP e a API REST compartilham a mesma aplicação e lógica de domínio.
+O servidor MCP e a API REST compartilham a mesma aplicação e lógica de domínio, evitando duplicação de regras de negócio.
 
 ## Executando a Aplicação
 

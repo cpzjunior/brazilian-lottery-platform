@@ -2,11 +2,48 @@
 
 # Brazilian Lottery Platform
 
-A .NET 10 application for managing Brazilian lottery data, generating games, and providing access through REST APIs and the Model Context Protocol (MCP).
+A .NET 10 application for managing Brazilian lottery data, generating games, and providing features through REST APIs and the Model Context Protocol (MCP).
 
-The platform does not place bets, purchase tickets, or participate in lottery draws. Its purpose is to provide data, calculate game distributions based on budgets, and generate number combinations.
+The platform does not place bets, purchase tickets, or participate in lottery draws. Its purpose is to provide historical data, calculate game distributions based on budgets, and generate number combinations.
 
-Generating games does not increase the statistical probability of a combination being drawn. In a fair lottery draw, every combination has the same probability, and draws are independent events: previous results do not influence future results.
+Game generation does not increase the statistical probability of a combination being drawn. In a fair draw, every combination has the same probability, and draws are independent events: previous results do not influence future results.
+
+## Data Source
+
+Lottery draw history is obtained through the public [LotoGestão API](https://lotogestao.com.br/api/), which provides data for Brazilian lotteries.
+
+Using this API eliminates the need to manually maintain a separate database of updated results. The application imports data from LotoGestão and stores it locally for subsequent use.
+
+The external provider is queried in two situations:
+
+- **Explicit import:** when the import endpoint is called.
+- **On-demand import:** when a game generation request is made for a lottery configuration whose history contains no records.
+
+After import, the history is available locally. Subsequent requests use the stored data without querying the external provider again while history records are available.
+
+Credit to [LotoGestão](https://lotogestao.com.br/api/) for making the public API and data used by this platform available.
+
+## Data Persistence
+
+The application supports two storage options, configurable through `appsettings.json`:
+
+- **InMemory:** uses an in-memory database, suitable for development, testing, and running without data persistence.
+- **SQLite:** uses a `.db` file to persist lottery configurations and draw history between executions.
+
+SQLite is the default provider. The configuration can be changed according to the execution environment.
+
+Configuration example:
+
+```json id="fginry"
+{
+  "Database": {
+    "Provider": "SQLite"
+  },
+  "ConnectionStrings": {
+    "BrazilianLotteryPlatform": "Data Source=Infrastructure/Data/brazilian-lottery.db"
+  }
+}
+```
 
 ## REST API Endpoints
 
@@ -21,45 +58,46 @@ Generating games does not increase the statistical probability of a combination 
 | Method | Endpoint | Description |
 |---|---|---|
 | GET | `/api/lottery/config` | Retrieves all lottery configurations. |
-| GET | `/api/lottery/config/{id}` | Retrieves a lottery configuration by its identifier. |
+| GET | `/api/lottery/config/{id}` | Retrieves a lottery configuration by identifier. |
 | POST | `/api/lottery/config` | Creates a lottery configuration. |
-| PUT | `/api/lottery/config/{id}` | Updates a lottery configuration. |
+| PUT | `/api/lottery/config` | Updates a lottery configuration. |
 | DELETE | `/api/lottery/config/{id}` | Deletes a lottery configuration. |
 
 ### Lottery History
 
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/api/lottery/history/{lotteryType}` | Retrieves the complete draw history. |
-| GET | `/api/lottery/history/{lotteryType}/{drawId}` | Retrieves a specific draw. |
-| GET | `/api/lottery/history/latest/{lotteryType}` | Retrieves the latest draw. |
-| POST | `/api/lottery/history/{lotteryType}` | Adds or updates draw results. |
-| POST | `/api/lottery/history/import/{lotteryType}` | Imports draw history from a CSV file. |
-
-### Game Generation
+All history operations are associated with the lottery configuration identifier (`lotteryConfigId`).
 
 | Method | Endpoint | Description |
 |---|---|---|
-| POST | `/api/lottery/game/generate/{lotteryType}` | Generates games based on user-defined criteria. |
+| GET | `/api/lottery/history/{lotteryConfigId}` | Retrieves the entire draw history for the configuration. |
+| GET | `/api/lottery/history/{lotteryConfigId}/{draw}` | Retrieves a specific draw. |
+| GET | `/api/lottery/history/{lotteryConfigId}/latest` | Retrieves the latest draw. |
+| POST | `/api/lottery/history/{lotteryConfigId}` | Adds a draw record. |
+| PUT | `/api/lottery/history/{lotteryConfigId}` | Updates a draw record. |
+| DELETE | `/api/lottery/history/{lotteryConfigId}/{draw}` | Deletes a specific draw. |
+| POST | `/api/lottery/history/{lotteryConfigId}/import` | Imports and replaces the entire configuration history using the external provider. |
 
-### Budget-Based Game Distribution
+### Games
+
+The game endpoints cover combination generation and ticket distribution calculations based on a budget.
 
 | Method | Endpoint | Description |
 |---|---|---|
+| POST | `/api/lottery/game/generate/{lotteryType}` | Generates games based on user-defined criteria. If the configuration history is empty, performs the initial import before generation. |
 | POST | `/api/lottery/game/budget/distribution/{lotteryType}` | Calculates the quantities and ticket sizes for a given budget, minimizing the number of physical tickets. Does not generate numbers. |
-| POST | `/api/lottery/game/budget/generate/{lotteryType}` | Calculates the ticket distribution and generates the corresponding games. |
+| POST | `/api/lottery/game/budget/generate/{lotteryType}` | Calculates ticket distribution and generates the corresponding games. |
 
 ## Model Context Protocol (MCP)
 
-The MCP server provides lottery functionality through the `/mcp` endpoint for MCP-compatible clients.
+The MCP server provides lottery features through the `/mcp` endpoint for MCP-compatible clients.
 
-The MCP server and the REST API share the same application and domain logic.
+The MCP server and REST API share the same application and domain logic, avoiding duplication of business rules.
 
 ## Running the Application
 
 Run the application from the repository root:
 
-```bash
+```bash id="3itwov"
 dotnet run --project src/BrazilianLotteryPlatform
 ```
 
@@ -69,7 +107,7 @@ The application uses the HTTPS profile configured in the project.
 
 Run the tests from the repository root:
 
-```bash
+```bash id="hqcxgh"
 dotnet test
 ```
 
@@ -81,11 +119,11 @@ To contribute to this project:
 
 1. Fork the repository.
 2. Create a branch for your changes.
-3. Make your changes and ensure the project builds successfully.
-4. Run the existing tests and add new tests when applicable.
+3. Implement your changes and ensure that the project builds successfully.
+4. Run the existing tests and add new tests where applicable.
 5. Submit a Pull Request describing your changes.
 
-For bug reports, feature requests, or questions, please open an issue.
+To report bugs, request features, or ask questions, open an issue.
 
 By contributing, you agree that your contributions will be licensed under the same license as this project.
 

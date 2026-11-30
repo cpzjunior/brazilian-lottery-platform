@@ -2,6 +2,7 @@
 using BrazilianLotteryPlatform.Application.Common.Errors.Enums;
 using BrazilianLotteryPlatform.Application.Common.Errors.Resolvers.Interfaces;
 using BrazilianLotteryPlatform.Application.Common.Results;
+using BrazilianLotteryPlatform.Application.Interfaces.Providers;
 using BrazilianLotteryPlatform.Application.Interfaces.Repositories;
 using BrazilianLotteryPlatform.Application.Services.Interfaces;
 using BrazilianLotteryPlatform.Domain.Entities;
@@ -19,6 +20,7 @@ public class LotteryHistoryService : ILotteryHistoryService
     private readonly IErrorInfoResolver _errorInfoResolver;
     private readonly ILotteryConfigRepository _lotteryConfigRepository;
     private readonly ILotteryHistoryRepository _lotteryHistoryRepository;
+    private readonly ILotteryHistoryProvider _lotteryHistoryProvider;
 
     /// <summary>
     /// Initializes a new instance of the LotteryHistoryService class.
@@ -26,14 +28,17 @@ public class LotteryHistoryService : ILotteryHistoryService
     /// <param name="errorInfoResolver">The resolver used to resolve application errors.</param>
     /// <param name="lotteryConfigRepository">The repository used to access lottery configurations.</param>
     /// <param name="lotteryHistoryRepository">The repository used to access lottery draw history.</param>
+    /// <param name="lotteryHistoryProvider">The provider used to import lottery draw history.</param>
     public LotteryHistoryService(
         IErrorInfoResolver errorInfoResolver,
         ILotteryConfigRepository lotteryConfigRepository,
-        ILotteryHistoryRepository lotteryHistoryRepository)
+        ILotteryHistoryRepository lotteryHistoryRepository,
+        ILotteryHistoryProvider lotteryHistoryProvider)
     {
         _errorInfoResolver = errorInfoResolver;
         _lotteryConfigRepository = lotteryConfigRepository;
         _lotteryHistoryRepository = lotteryHistoryRepository;
+        _lotteryHistoryProvider = lotteryHistoryProvider;
     }
 
     /// <inheritdoc />
@@ -154,12 +159,15 @@ public class LotteryHistoryService : ILotteryHistoryService
                 _errorInfoResolver.Resolve(ErrorCode.NotFound.ToString()));
         }
 
-        List<LotteryHistory> history = []; // TODO: Import implementation will be added later.
+        IReadOnlyList<LotteryHistory> history = await _lotteryHistoryProvider.Import(lotteryConfig, cancellationToken);
 
-        if (history.Count > 0)
+        if (history.Count == 0)
         {
-            await _lotteryHistoryRepository.InsertRange(history, cancellationToken);
+            return ResultEmpty.Failure(
+                _errorInfoResolver.Resolve(ErrorCode.NotFound.ToString()));
         }
+
+        await _lotteryHistoryRepository.InsertRange(history, cancellationToken);
 
         return ResultEmpty.Success();
     }
