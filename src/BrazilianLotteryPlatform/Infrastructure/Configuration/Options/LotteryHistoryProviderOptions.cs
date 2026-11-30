@@ -1,4 +1,4 @@
-﻿namespace BrazilianLotteryPlatform.Infrastructure.Config.Options;
+﻿namespace BrazilianLotteryPlatform.Infrastructure.Configuration.Options;
 
 /// <summary>
 /// Defines the configuration options for the lottery history provider.

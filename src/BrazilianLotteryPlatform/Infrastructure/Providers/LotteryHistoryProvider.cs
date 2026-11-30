@@ -1,6 +1,6 @@
 ﻿using BrazilianLotteryPlatform.Application.Interfaces.Providers;
 using BrazilianLotteryPlatform.Domain.Entities;
-using BrazilianLotteryPlatform.Infrastructure.Config.Options;
+using BrazilianLotteryPlatform.Infrastructure.Configuration.Options;
 using CsvHelper;
 using Microsoft.Extensions.Options;
 using System;

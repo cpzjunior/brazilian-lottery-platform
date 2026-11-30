@@ -14,7 +14,6 @@ builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 
 builder.Services
-    .AddDatabase(builder.Configuration)
     .AddInfrastructure(builder.Configuration)
     .AddApplication()
     .AddMcpServer()

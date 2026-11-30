@@ -1,6 +1,7 @@
-﻿using System.Collections.Generic;
+﻿using BrazilianLotteryPlatform.Application.Common.Errors;
+using System.Collections.Generic;
 
-namespace BrazilianLotteryPlatform.Application.Common.Errors.Resolvers.Interfaces;
+namespace BrazilianLotteryPlatform.Application.Interfaces.Resolvers;
 
 /// <summary>
 /// Defines a resolver for retrieving error info from a string error code.

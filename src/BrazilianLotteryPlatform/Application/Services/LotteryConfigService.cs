@@ -1,7 +1,7 @@
 ﻿using BrazilianLotteryPlatform.Application.Common.Errors.Enums;
-using BrazilianLotteryPlatform.Application.Common.Errors.Resolvers.Interfaces;
 using BrazilianLotteryPlatform.Application.Common.Results;
 using BrazilianLotteryPlatform.Application.Interfaces.Repositories;
+using BrazilianLotteryPlatform.Application.Interfaces.Resolvers;
 using BrazilianLotteryPlatform.Application.Interfaces.Services;
 using BrazilianLotteryPlatform.Domain.Entities;
 using System.Collections.Generic;

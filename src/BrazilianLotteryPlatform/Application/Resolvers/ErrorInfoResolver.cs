@@ -1,9 +1,10 @@
-﻿using BrazilianLotteryPlatform.Application.Common.Errors.Enums;
-using BrazilianLotteryPlatform.Application.Common.Errors.Resolvers.Interfaces;
+﻿using BrazilianLotteryPlatform.Application.Common.Errors;
+using BrazilianLotteryPlatform.Application.Common.Errors.Enums;
+using BrazilianLotteryPlatform.Application.Interfaces.Resolvers;
 using System;
 using System.Collections.Generic;
 
-namespace BrazilianLotteryPlatform.Application.Common.Errors.Resolvers;
+namespace BrazilianLotteryPlatform.Application.Resolvers;
 
 /// <summary>
 /// Resolves error information from string-based codes using a static registry.
