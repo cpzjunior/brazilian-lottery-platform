@@ -4,7 +4,7 @@
 
 #pragma warning disable CA1814 // Prefer jagged arrays over multidimensional
 
-namespace BrazilianLotteryPlatform.Infrastructure.Data.Migrations
+namespace BrazilianLotteryPlatform.Migrations
 {
     /// <inheritdoc />
     public partial class InitialCreate : Migration
@@ -67,8 +67,8 @@ namespace BrazilianLotteryPlatform.Infrastructure.Data.Migrations
                 columns: new[] { "Id", "Alpha", "BasePrice", "Beta", "Delta", "Gamma", "GapEpsilon", "Lambda", "MaxBins", "MaxNumbersPerGame", "MaxParity", "MaxRepetition", "MaxSum", "MaxValue", "MinBins", "MinNumbersPerGame", "MinRepetition", "MinSum", "MinValue", "Name", "RecentWindowSize" },
                 values: new object[,]
                 {
-                    { "lotofacil", 1.5874999999999999, 3.50m, 0.80000000000000004, 1.0, 2.2000000000000002, 1.27, 0.65000000000000002, 1, 20, 8, 10, 213, 25, 1, 15, 8, 177, 1, "Loto Facil", 588 },
-                    { "mega-sena", 1.6000000000000001, 6.00m, 1.3999999999999999, 1.0, 1.3, 1.2, 0.76000000000000001, 5, 20, 4, 1, 223, 60, 4, 6, 0, 143, 1, "Mega-Sena", 296 }
+                    { "lotofacil", 1.5, 3.50m, 0.90000000000000002, 1.0, 1.8, 1.25, 0.65000000000000002, 5, 20, 9, 10, 220, 25, 5, 15, 8, 170, 1, "Loto Facil", 300 },
+                    { "mega-sena", 1.5, 6.00m, 1.3999999999999999, 1.0, 1.25, 1.2, 0.75, 5, 20, 4, 1, 236, 60, 4, 6, 0, 130, 1, "Mega-Sena", 300 }
                 });
         }
 

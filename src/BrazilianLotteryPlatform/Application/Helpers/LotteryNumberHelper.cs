@@ -25,6 +25,8 @@ public static class LotteryNumberHelper
     /// <param name="numberOfGames">Number of games to generate.</param>
     /// <param name="numbersPerGame">Number of selections in each game. Defaults to the configured minimum.</param>
     /// <param name="random">The random number generator.</param>
+    /// <param name="fixedNumbers">Numbers to include in at least one game.</param>
+    /// <param name="fixedNumbersInAllGames">Whether to include fixed numbers in every game.</param>
     /// <returns>A collection of unique games represented as sets of numbers.</returns>
     public static IReadOnlyList<HashSet<int>> GenerateLotteryNumbers(
         LotteryConfig config,
@@ -32,7 +34,9 @@ public static class LotteryNumberHelper
         IEnumerable<NumberScore> scoreList,
         int numberOfGames,
         int? numbersPerGame = null,
-        Random random = null)
+        Random random = null,
+        IEnumerable<int> fixedNumbers = null,
+        bool fixedNumbersInAllGames = false)
     {
         if (numberOfGames <= 0)
             return [];
@@ -58,7 +62,12 @@ public static class LotteryNumberHelper
             .Select(group => group.First())
             .ToList();
 
-        if (scores.Count < gameSize)
+        HashSet<int> requiredNumbers = (fixedNumbers ?? [])
+            .Where(number => number >= config.MinValue &&
+                             number <= config.MaxValue)
+            .ToHashSet();
+
+        if (requiredNumbers.Count > gameSize)
             return [];
 
         HashSet<int> lastDrawNumbers = history
@@ -75,7 +84,27 @@ public static class LotteryNumberHelper
              attempt < maximumAttempts && games.Count < numberOfGames;
              attempt++)
         {
-            HashSet<int> game = SelectWeightedNumbers(scores, gameSize, random);
+            bool applyFixedNumbers =
+                fixedNumbersInAllGames || games.Count == 0;
+
+            HashSet<int> game = applyFixedNumbers
+                ? [.. requiredNumbers]
+                : [];
+
+            List<NumberScore> availableScores = scores
+                .Where(score => !game.Contains(score.Number))
+                .ToList();
+
+            int additionalNumbersCount = gameSize - game.Count;
+
+            if (availableScores.Count < additionalNumbersCount)
+                return games;
+
+            game.UnionWith(
+                SelectWeightedNumbers(
+                    availableScores,
+                    additionalNumbersCount,
+                    random));
 
             if (game.Count != gameSize)
                 continue;

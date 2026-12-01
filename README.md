@@ -230,13 +230,15 @@ The game endpoints handle combination generation and ticket distribution calcula
 
 Generates games based on groups defined by number count and quantity. If the history is empty, performs the initial import before generation.
 
-- **Request:** list of objects in the body, containing `numbers` and `quantity`; `lotteryConfigId` in the path.
+- **Request:** list of objects in the body, containing `numbers`, `quantity`, and optionally `fixedNumbers` and `fixedNumbersInAllGames`; `lotteryConfigId` in the path. By default, fixed numbers are included in at least one game in each group. Set `fixedNumbersInAllGames` to `true` to include them in every game. Numbers outside the lottery's range are ignored.
 
 ```json
 [
   {
     "numbers": 6,
-    "quantity": 3
+    "quantity": 3,
+    "fixedNumbers": [7, 23],
+    "fixedNumbersInAllGames": false
   },
   {
     "numbers": 7,
@@ -289,11 +291,13 @@ Calculates ticket distribution for a budget while minimizing the number of physi
 
 Calculates the distribution and generates the corresponding games.
 
-- **Request:** object containing the budget in the body; `lotteryConfigId` in the path.
+- **Request:** object containing the budget and optionally `fixedNumbers` and `fixedNumbersInAllGames` in the body; `lotteryConfigId` in the path. Fixed numbers are included in at least one game by default, or in every game when `fixedNumbersInAllGames` is `true`. Numbers outside the lottery's range are ignored.
 
 ```json
 {
-  "budget": 500
+  "budget": 500,
+  "fixedNumbers": [7, 23],
+  "fixedNumbersInAllGames": false
 }
 ```
 

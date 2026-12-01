@@ -58,7 +58,7 @@ public class LotteryGameTools
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The generated lottery games.</returns>
     [McpServerTool]
-    [Description("Generates lottery games using the requested number of numbers and game quantities for each group.")]
+    [Description("Generates lottery games using the requested number of numbers and game quantities for each group. Optionally includes fixed numbers in at least one game per group or in every game; numbers outside the lottery range are ignored.")]
     public Task<Result<IReadOnlyList<LotteryGameResponse>>> Generate(
         [Description("The lottery configuration identifier.")] string lotteryConfigId,
         [Description("The requested game groups, each containing the number of selected numbers and the quantity of games.")] IReadOnlyList<LotteryGameRequest> requests,
@@ -78,7 +78,7 @@ public class LotteryGameTools
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The budget distribution and generated games.</returns>
     [McpServerTool]
-    [Description("Calculates a ticket distribution for the available budget and generates the corresponding lottery games.")]
+    [Description("Calculates a ticket distribution for the available budget and generates the corresponding lottery games. Optionally includes fixed numbers in at least one game or in every game; numbers outside the lottery range are ignored.")]
     public Task<Result<LotteryBudgetGameResultResponse>> GenerateByBudget(
         [Description("The lottery configuration identifier.")] string lotteryConfigId,
         [Description("The budget available for generating lottery games.")] LotteryBudgetGameRequest request,

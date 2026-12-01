@@ -94,6 +94,63 @@ public class LotteryNumberHelperTests
     }
 
     [Fact]
+    public void GenerateLotteryNumbers_WithFixedNumbers_IncludesThemInEveryGameWhenRequested()
+    {
+        LotteryConfig config = CreateConfig();
+
+        IReadOnlyList<HashSet<int>> result =
+            LotteryNumberHelper.GenerateLotteryNumbers(
+                config,
+                [],
+                CreateScores(),
+                numberOfGames: 3,
+                numbersPerGame: 3,
+                random: new Random(42),
+                fixedNumbers: [1, 61],
+                fixedNumbersInAllGames: true);
+
+        Assert.NotEmpty(result);
+        Assert.All(result, game => Assert.Contains(1, game));
+        Assert.All(result, game => Assert.DoesNotContain(61, game));
+    }
+
+    [Fact]
+    public void GenerateLotteryNumbers_WithFixedNumbers_IncludesThemInAtLeastOneGameByDefault()
+    {
+        LotteryConfig config = CreateConfig();
+
+        IReadOnlyList<HashSet<int>> result =
+            LotteryNumberHelper.GenerateLotteryNumbers(
+                config,
+                [],
+                CreateScores(),
+                numberOfGames: 3,
+                numbersPerGame: 3,
+                random: new Random(42),
+                fixedNumbers: [1]);
+
+        Assert.NotEmpty(result);
+        Assert.Contains(result, game => game.Contains(1));
+    }
+
+    [Fact]
+    public void GenerateLotteryNumbers_WithMoreFixedNumbersThanGameSize_ReturnsEmpty()
+    {
+        LotteryConfig config = CreateConfig();
+
+        IReadOnlyList<HashSet<int>> result =
+            LotteryNumberHelper.GenerateLotteryNumbers(
+                config,
+                [],
+                CreateScores(),
+                numberOfGames: 1,
+                numbersPerGame: 3,
+                fixedNumbers: [1, 2, 3, 4]);
+
+        Assert.Empty(result);
+    }
+
+    [Fact]
     public void GenerateLotteryNumbers_RespectsRepetitionLimit()
     {
         LotteryConfig config = CreateConfig();

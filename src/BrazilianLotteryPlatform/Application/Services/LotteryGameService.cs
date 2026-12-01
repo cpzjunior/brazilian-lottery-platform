@@ -176,7 +176,9 @@ public class LotteryGameService : ILotteryGameService
             .Select(item => new LotteryGameRequest
             {
                 Numbers = item.Numbers,
-                Quantity = item.Quantity
+                Quantity = item.Quantity,
+                FixedNumbers = request.FixedNumbers,
+                FixedNumbersInAllGames = request.FixedNumbersInAllGames
             })
             .ToList();
 
@@ -241,7 +243,9 @@ public class LotteryGameService : ILotteryGameService
                     history,
                     scores,
                     request.Quantity,
-                    request.Numbers);
+                    request.Numbers,
+                    fixedNumbers: request.FixedNumbers,
+                    fixedNumbersInAllGames: request.FixedNumbersInAllGames);
 
             foreach (HashSet<int> numbers in generatedGames)
             {

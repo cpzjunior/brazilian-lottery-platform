@@ -31,9 +31,9 @@ public class LotteryOptimizationServiceTests
         LotteryOptimizationService service = CreateService(CreateConfig("test"), []);
 
         var result = await service.Optimize("test", new LotteryOptimizationRequest
-            {
-                MaxIterations = 0
-            });
+        {
+            MaxIterations = 0
+        });
         Assert.False(result.IsSuccess);
         Assert.Equal(ErrorType.BadRequest, result.Error.Type);
     }

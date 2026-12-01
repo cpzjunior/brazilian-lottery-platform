@@ -2,19 +2,16 @@
 using BrazilianLotteryPlatform.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
-using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 #nullable disable
 
-namespace BrazilianLotteryPlatform.Infrastructure.Data.Migrations
+namespace BrazilianLotteryPlatform.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20261130025110_InitialCreate")]
-    partial class InitialCreate
+    partial class ApplicationDbContextModelSnapshot : ModelSnapshot
     {
-        /// <inheritdoc />
-        protected override void BuildTargetModel(ModelBuilder modelBuilder)
+        protected override void BuildModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
             modelBuilder.HasAnnotation("ProductVersion", "10.0.15");
@@ -93,50 +90,50 @@ namespace BrazilianLotteryPlatform.Infrastructure.Data.Migrations
                         new
                         {
                             Id = "lotofacil",
-                            Alpha = 1.5874999999999999,
+                            Alpha = 1.5,
                             BasePrice = 3.50m,
-                            Beta = 0.80000000000000004,
+                            Beta = 0.90000000000000002,
                             Delta = 1.0,
-                            Gamma = 2.2000000000000002,
-                            GapEpsilon = 1.27,
+                            Gamma = 1.8,
+                            GapEpsilon = 1.25,
                             Lambda = 0.65000000000000002,
-                            MaxBins = 1,
+                            MaxBins = 5,
                             MaxNumbersPerGame = 20,
-                            MaxParity = 8,
+                            MaxParity = 9,
                             MaxRepetition = 10,
-                            MaxSum = 213,
+                            MaxSum = 220,
                             MaxValue = 25,
-                            MinBins = 1,
+                            MinBins = 5,
                             MinNumbersPerGame = 15,
                             MinRepetition = 8,
-                            MinSum = 177,
+                            MinSum = 170,
                             MinValue = 1,
                             Name = "Loto Facil",
-                            RecentWindowSize = 588
+                            RecentWindowSize = 300
                         },
                         new
                         {
                             Id = "mega-sena",
-                            Alpha = 1.6000000000000001,
+                            Alpha = 1.5,
                             BasePrice = 6.00m,
                             Beta = 1.3999999999999999,
                             Delta = 1.0,
-                            Gamma = 1.3,
+                            Gamma = 1.25,
                             GapEpsilon = 1.2,
-                            Lambda = 0.76000000000000001,
+                            Lambda = 0.75,
                             MaxBins = 5,
                             MaxNumbersPerGame = 20,
                             MaxParity = 4,
                             MaxRepetition = 1,
-                            MaxSum = 223,
+                            MaxSum = 236,
                             MaxValue = 60,
                             MinBins = 4,
                             MinNumbersPerGame = 6,
                             MinRepetition = 0,
-                            MinSum = 143,
+                            MinSum = 130,
                             MinValue = 1,
                             Name = "Mega-Sena",
-                            RecentWindowSize = 296
+                            RecentWindowSize = 300
                         });
                 });
 

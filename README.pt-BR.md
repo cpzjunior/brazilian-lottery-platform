@@ -230,13 +230,15 @@ Os endpoints de jogos concentram a geração de combinações e o cálculo da di
 
 Gera jogos com base em grupos de quantidade e tamanho. Se o histórico estiver vazio, realiza a importação inicial antes da geração.
 
-- **Request:** lista de objetos no corpo, com `numbers` e `quantity`; `lotteryConfigId` no path.
+- **Request:** lista de objetos no corpo, com `numbers`, `quantity`, `fixedNumbers` (opcional) e `fixedNumbersInAllGames` (opcional); `lotteryConfigId` no path. Por padrão, as dezenas fixas devem aparecer em pelo menos um jogo de cada grupo. Defina `fixedNumbersInAllGames` como `true` para incluí-las em todos os jogos. Dezenas fora do intervalo da loteria são ignoradas.
 
 ```json
 [
   {
     "numbers": 6,
-    "quantity": 3
+    "quantity": 3,
+    "fixedNumbers": [7, 23],
+    "fixedNumbersInAllGames": false
   },
   {
     "numbers": 7,
@@ -289,11 +291,13 @@ Calcula a distribuição de bilhetes para um orçamento, minimizando o número d
 
 Calcula a distribuição e gera os jogos correspondentes.
 
-- **Request:** objeto no corpo com o orçamento; `lotteryConfigId` no path.
+- **Request:** objeto no corpo com o orçamento e, opcionalmente, `fixedNumbers` e `fixedNumbersInAllGames`; `lotteryConfigId` no path. As dezenas fixas são incluídas em pelo menos um jogo por padrão ou em todos quando `fixedNumbersInAllGames` for `true`. Dezenas fora do intervalo da loteria são ignoradas.
 
 ```json
 {
-  "budget": 500
+  "budget": 500,
+  "fixedNumbers": [7, 23],
+  "fixedNumbersInAllGames": false
 }
 ```
 

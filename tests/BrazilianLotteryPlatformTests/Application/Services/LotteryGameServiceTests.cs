@@ -118,6 +118,52 @@ public class LotteryGameServiceTests
     }
 
     [Fact]
+    public async Task Generate_WithFixedNumbersInAllGames_IncludesThemInEveryGame()
+    {
+        LotteryGameService service = CreateService(
+            CreateConfig(),
+            history: [CreateHistory(1)]);
+
+        var result = await service.Generate(
+            "test",
+            [
+                new LotteryGameRequest
+                {
+                    Numbers = 3,
+                    Quantity = 2,
+                    FixedNumbers = [6, 61],
+                    FixedNumbersInAllGames = true
+                }
+            ]);
+
+        Assert.True(result.IsSuccess);
+        Assert.NotEmpty(result.Value);
+        Assert.All(result.Value, game => Assert.Contains(6, game.Numbers));
+        Assert.All(result.Value, game => Assert.DoesNotContain(61, game.Numbers));
+    }
+
+    [Fact]
+    public async Task GenerateByBudget_WithFixedNumbersInAllGames_IncludesThemInEveryGame()
+    {
+        LotteryGameService service = CreateService(
+            CreateConfig(),
+            history: [CreateHistory(1)]);
+
+        var result = await service.GenerateByBudget(
+            "test",
+            new LotteryBudgetGameRequest
+            {
+                Budget = 2,
+                FixedNumbers = [6],
+                FixedNumbersInAllGames = true
+            });
+
+        Assert.True(result.IsSuccess);
+        Assert.NotEmpty(result.Value.Games);
+        Assert.All(result.Value.Games, game => Assert.Contains(6, game.Numbers));
+    }
+
+    [Fact]
     public async Task GenerateByBudget_WhenConfigMissing_ReturnsNotFound()
     {
         LotteryGameService service = CreateService(null);
