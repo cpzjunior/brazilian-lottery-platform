@@ -88,7 +88,7 @@ public class LotteryNumberHelperTests
             Assert.All(game, number => Assert.InRange(number, 1, 6));
 
             int evenCount = game.Count(number => number % 2 == 0);
-            Assert.InRange(evenCount, config.MinParity, config.MaxParity);
+            Assert.InRange(evenCount, 0, config.MaxParity);
             Assert.InRange(game.Sum(), config.MinSum, config.MaxSum);
         }
     }
@@ -179,7 +179,6 @@ public class LotteryNumberHelperTests
             BasePrice = 1,
             MinBins = 1,
             MaxBins = 2,
-            MinParity = 1,
             MaxParity = 2,
             MinRepetition = 0,
             MaxRepetition = 3,

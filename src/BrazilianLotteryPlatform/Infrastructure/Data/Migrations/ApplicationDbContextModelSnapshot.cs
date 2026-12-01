@@ -66,9 +66,6 @@ namespace BrazilianLotteryPlatform.Infrastructure.Data.Migrations
                     b.Property<int>("MinNumbersPerGame")
                         .HasColumnType("INTEGER");
 
-                    b.Property<int>("MinParity")
-                        .HasColumnType("INTEGER");
-
                     b.Property<int>("MinRepetition")
                         .HasColumnType("INTEGER");
 
@@ -108,7 +105,6 @@ namespace BrazilianLotteryPlatform.Infrastructure.Data.Migrations
                             MaxValue = 25,
                             MinBins = 1,
                             MinNumbersPerGame = 15,
-                            MinParity = 7,
                             MinRepetition = 8,
                             MinSum = 177,
                             MinValue = 1,
@@ -133,7 +129,6 @@ namespace BrazilianLotteryPlatform.Infrastructure.Data.Migrations
                             MaxValue = 60,
                             MinBins = 4,
                             MinNumbersPerGame = 6,
-                            MinParity = 2,
                             MinRepetition = 0,
                             MinSum = 143,
                             MinValue = 1,

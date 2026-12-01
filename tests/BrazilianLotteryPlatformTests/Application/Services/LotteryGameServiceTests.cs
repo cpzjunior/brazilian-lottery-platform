@@ -153,7 +153,6 @@ public class LotteryGameServiceTests
         BasePrice = 2,
         MinBins = 1,
         MaxBins = 2,
-        MinParity = 1,
         MaxParity = 2,
         MinRepetition = 0,
         MaxRepetition = 3,

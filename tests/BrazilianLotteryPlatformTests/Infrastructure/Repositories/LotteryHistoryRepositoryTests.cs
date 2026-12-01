@@ -175,7 +175,6 @@ public class LotteryHistoryRepositoryTests
             BasePrice = 6m,
             MinBins = 1,
             MaxBins = 5,
-            MinParity = 2,
             MaxParity = 4,
             MinRepetition = 0,
             MaxRepetition = 1,

@@ -176,8 +176,7 @@ public static class LotteryNumberHelper
     {
         int evenCount = game.Count(number => number % 2 == 0);
 
-        return evenCount >= config.MinParity &&
-               evenCount <= config.MaxParity;
+        return evenCount <= config.MaxParity;
     }
 
     /// <summary>

@@ -127,7 +127,6 @@ public class LotteryFrequencyHelperTests
             BasePrice = 1,
             MinBins = 1,
             MaxBins = 3,
-            MinParity = 0,
             MaxParity = 3,
             MinRepetition = 0,
             MaxRepetition = 3,

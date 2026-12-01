@@ -1,7 +1,9 @@
 using BrazilianLotteryPlatform.Application.Extensions;
+using BrazilianLotteryPlatform.Infrastructure.Data;
 using BrazilianLotteryPlatform.Infrastructure.Extensions;
 using BrazilianLotteryPlatform.Infrastructure.Logging;
 using Microsoft.AspNetCore.Builder;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 
@@ -37,5 +39,13 @@ app.UseHttpsRedirection();
 app.UseAuthorization();
 
 app.MapControllers();
+
+using (var scope = app.Services.CreateScope())
+{
+    var dbContext = scope.ServiceProvider
+        .GetRequiredService<ApplicationDbContext>();
+
+    dbContext.Database.Migrate();
+}
 
 app.Run();

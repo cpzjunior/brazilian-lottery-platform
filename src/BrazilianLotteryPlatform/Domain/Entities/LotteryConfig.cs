@@ -51,11 +51,6 @@ public class LotteryConfig
     public int MaxBins { get; set; }
 
     /// <summary>
-    /// Gets or sets the minimum number of even numbers.
-    /// </summary>
-    public int MinParity { get; set; }
-
-    /// <summary>
     /// Gets or sets the maximum number of even numbers.
     /// </summary>
     public int MaxParity { get; set; }

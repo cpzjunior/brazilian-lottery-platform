@@ -25,7 +25,6 @@ namespace BrazilianLotteryPlatform.Infrastructure.Data.Migrations
                     BasePrice = table.Column<decimal>(type: "TEXT", nullable: false),
                     MinBins = table.Column<int>(type: "INTEGER", nullable: false),
                     MaxBins = table.Column<int>(type: "INTEGER", nullable: false),
-                    MinParity = table.Column<int>(type: "INTEGER", nullable: false),
                     MaxParity = table.Column<int>(type: "INTEGER", nullable: false),
                     MinRepetition = table.Column<int>(type: "INTEGER", nullable: false),
                     MaxRepetition = table.Column<int>(type: "INTEGER", nullable: false),
@@ -65,11 +64,11 @@ namespace BrazilianLotteryPlatform.Infrastructure.Data.Migrations
 
             migrationBuilder.InsertData(
                 table: "LotteryConfigs",
-                columns: new[] { "Id", "Alpha", "BasePrice", "Beta", "Delta", "Gamma", "GapEpsilon", "Lambda", "MaxBins", "MaxNumbersPerGame", "MaxParity", "MaxRepetition", "MaxSum", "MaxValue", "MinBins", "MinNumbersPerGame", "MinParity", "MinRepetition", "MinSum", "MinValue", "Name", "RecentWindowSize" },
+                columns: new[] { "Id", "Alpha", "BasePrice", "Beta", "Delta", "Gamma", "GapEpsilon", "Lambda", "MaxBins", "MaxNumbersPerGame", "MaxParity", "MaxRepetition", "MaxSum", "MaxValue", "MinBins", "MinNumbersPerGame", "MinRepetition", "MinSum", "MinValue", "Name", "RecentWindowSize" },
                 values: new object[,]
                 {
-                    { "lotofacil", 1.5874999999999999, 3.50m, 0.80000000000000004, 1.0, 2.2000000000000002, 1.27, 0.65000000000000002, 1, 20, 8, 10, 213, 25, 1, 15, 7, 8, 177, 1, "Loto Facil", 588 },
-                    { "mega-sena", 1.6000000000000001, 6.00m, 1.3999999999999999, 1.0, 1.3, 1.2, 0.76000000000000001, 5, 20, 4, 1, 223, 60, 4, 6, 2, 0, 143, 1, "Mega-Sena", 296 }
+                    { "lotofacil", 1.5874999999999999, 3.50m, 0.80000000000000004, 1.0, 2.2000000000000002, 1.27, 0.65000000000000002, 1, 20, 8, 10, 213, 25, 1, 15, 8, 177, 1, "Loto Facil", 588 },
+                    { "mega-sena", 1.6000000000000001, 6.00m, 1.3999999999999999, 1.0, 1.3, 1.2, 0.76000000000000001, 5, 20, 4, 1, 223, 60, 4, 6, 0, 143, 1, "Mega-Sena", 296 }
                 });
         }
 
