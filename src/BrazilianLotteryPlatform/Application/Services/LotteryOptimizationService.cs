@@ -3,6 +3,7 @@ using BrazilianLotteryPlatform.Application.Common.Errors.Enums;
 using BrazilianLotteryPlatform.Application.Common.Results;
 using BrazilianLotteryPlatform.Application.Contracts.Request;
 using BrazilianLotteryPlatform.Application.Helpers;
+using BrazilianLotteryPlatform.Application.Interfaces.Providers;
 using BrazilianLotteryPlatform.Application.Interfaces.Repositories;
 using BrazilianLotteryPlatform.Application.Interfaces.Resolvers;
 using BrazilianLotteryPlatform.Application.Interfaces.Services;
@@ -23,6 +24,7 @@ public class LotteryOptimizationService : ILotteryOptimizationService
     private readonly IErrorInfoResolver _errorInfoResolver;
     private readonly ILotteryConfigRepository _lotteryConfigRepository;
     private readonly ILotteryHistoryRepository _lotteryHistoryRepository;
+    private readonly ILotteryHistoryProvider _lotteryHistoryProvider;
 
     /// <summary>
     /// Initializes a new instance of the LotteryOptimizationService class.
@@ -30,14 +32,17 @@ public class LotteryOptimizationService : ILotteryOptimizationService
     /// <param name="errorInfoResolver">The resolver used to resolve application errors.</param>
     /// <param name="lotteryConfigRepository">The repository used to access lottery configurations.</param>
     /// <param name="lotteryHistoryRepository">The repository used to access lottery history.</param>
+    /// <param name="lotteryHistoryProvider">The provider used to import lottery history.</param>
     public LotteryOptimizationService(
         IErrorInfoResolver errorInfoResolver,
         ILotteryConfigRepository lotteryConfigRepository,
-        ILotteryHistoryRepository lotteryHistoryRepository)
+        ILotteryHistoryRepository lotteryHistoryRepository,
+        ILotteryHistoryProvider lotteryHistoryProvider)
     {
         _errorInfoResolver = errorInfoResolver ?? throw new ArgumentNullException(nameof(errorInfoResolver));
         _lotteryConfigRepository = lotteryConfigRepository ?? throw new ArgumentNullException(nameof(lotteryConfigRepository));
         _lotteryHistoryRepository = lotteryHistoryRepository ?? throw new ArgumentNullException(nameof(lotteryHistoryRepository));
+        _lotteryHistoryProvider = lotteryHistoryProvider ?? throw new ArgumentNullException(nameof(lotteryHistoryProvider));
     }
 
     /// <inheritdoc />
@@ -71,14 +76,12 @@ public class LotteryOptimizationService : ILotteryOptimizationService
         }
 
         IReadOnlyList<LotteryHistory> history =
-            await _lotteryHistoryRepository.List(
-                lotteryConfigId,
-                cancellationToken);
+            await GetHistory(lotteryConfig, cancellationToken);
 
         if (history.Count < 2)
         {
             return Result<LotteryConfig>.Failure(
-                _errorInfoResolver.Resolve(ErrorCode.Conflict.ToString()));
+                _errorInfoResolver.Resolve(ErrorCode.UnprocessableContent.ToString()));
         }
 
         double currentScore = LotteryOptimizationHelper.Evaluate(
@@ -302,6 +305,33 @@ public class LotteryOptimizationService : ILotteryOptimizationService
         }
 
         return Result<LotteryConfig>.Success(lotteryConfig);
+    }
+
+    private async Task<IReadOnlyList<LotteryHistory>> GetHistory(
+        LotteryConfig lotteryConfig,
+        CancellationToken cancellationToken)
+    {
+        IReadOnlyList<LotteryHistory> history =
+            await _lotteryHistoryRepository.List(
+                lotteryConfig.Id,
+                cancellationToken);
+
+        if (history.Count > 0)
+            return history;
+
+        IReadOnlyList<LotteryHistory> importedHistory =
+            await _lotteryHistoryProvider.Import(
+                lotteryConfig,
+                cancellationToken);
+
+        if (importedHistory.Count == 0)
+            return [];
+
+        await _lotteryHistoryRepository.InsertRange(
+            importedHistory,
+            cancellationToken);
+
+        return importedHistory;
     }
 
     /// <summary>

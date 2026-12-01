@@ -1,6 +1,7 @@
 using BrazilianLotteryPlatform.Application.Common.Errors;
 using BrazilianLotteryPlatform.Application.Common.Errors.Enums;
 using BrazilianLotteryPlatform.Application.Contracts.Request;
+using BrazilianLotteryPlatform.Application.Interfaces.Providers;
 using BrazilianLotteryPlatform.Application.Interfaces.Repositories;
 using BrazilianLotteryPlatform.Application.Interfaces.Resolvers;
 using BrazilianLotteryPlatform.Application.Services;
@@ -50,7 +51,7 @@ public class LotteryOptimizationServiceTests
     }
 
     [Fact]
-    public async Task Optimize_WhenHistoryInsufficient_ReturnsConflict()
+    public async Task Optimize_WhenHistoryInsufficient_ReturnsUnprocessableContent()
     {
         LotteryOptimizationService service = CreateService(
             CreateConfig("test"),
@@ -61,7 +62,7 @@ public class LotteryOptimizationServiceTests
             new LotteryOptimizationRequest { MaxIterations = 1 });
 
         Assert.False(result.IsSuccess);
-        Assert.Equal(ErrorType.Conflict, result.Error.Type);
+        Assert.Equal(ErrorType.UnprocessableContent, result.Error.Type);
     }
 
     [Fact]
@@ -77,7 +78,8 @@ public class LotteryOptimizationServiceTests
         LotteryOptimizationService service = new(
             new TestErrorResolver(),
             configRepository,
-            historyRepository);
+            historyRepository,
+            new TestHistoryProvider());
 
         var result = await service.Optimize(
             "test",
@@ -93,6 +95,34 @@ public class LotteryOptimizationServiceTests
         Assert.True(configRepository.UpdateCalled);
     }
 
+    [Fact]
+    public async Task Optimize_WhenHistoryIsEmpty_ImportsAndStoresHistory()
+    {
+        LotteryConfig config = CreateConfig("test");
+        OptimizationHistoryRepository historyRepository = new([]);
+        TestHistoryProvider historyProvider = new(
+            CreateHistory(1),
+            CreateHistory(2));
+        LotteryOptimizationService service = new(
+            new TestErrorResolver(),
+            new OptimizationConfigRepository(config),
+            historyRepository,
+            historyProvider);
+
+        var result = await service.Optimize(
+            "test",
+            new LotteryOptimizationRequest
+            {
+                MaxIterations = 1,
+                GamesPerDraw = 1,
+                RandomSeed = 42
+            });
+
+        Assert.True(result.IsSuccess);
+        Assert.True(historyProvider.ImportCalled);
+        Assert.True(historyRepository.InsertRangeCalled);
+    }
+
     private static LotteryOptimizationService CreateService(
         LotteryConfig config,
         IReadOnlyList<LotteryHistory> history)
@@ -100,7 +130,8 @@ public class LotteryOptimizationServiceTests
         return new LotteryOptimizationService(
             new TestErrorResolver(),
             new OptimizationConfigRepository(config),
-            new OptimizationHistoryRepository(history));
+            new OptimizationHistoryRepository(history),
+            new TestHistoryProvider());
     }
 
     private static LotteryConfig CreateConfig(string id) => new()
@@ -158,23 +189,46 @@ public class LotteryOptimizationServiceTests
 
     private sealed class OptimizationHistoryRepository(IReadOnlyList<LotteryHistory> history) : ILotteryHistoryRepository
     {
+        public bool InsertRangeCalled { get; private set; }
+
         public Task Delete(string lotteryConfigId, int draw, CancellationToken cancellationToken = default) => Task.CompletedTask;
         public Task<LotteryHistory> GetByDraw(string lotteryConfigId, int draw, CancellationToken cancellationToken = default) =>
             Task.FromResult<LotteryHistory>(null!);
         public Task<LotteryHistory> GetLatest(string lotteryConfigId, CancellationToken cancellationToken = default) =>
             Task.FromResult<LotteryHistory>(null!);
         public Task Insert(LotteryHistory lotteryHistory, CancellationToken cancellationToken = default) => Task.CompletedTask;
-        public Task InsertRange(IEnumerable<LotteryHistory> lotteryHistories, CancellationToken cancellationToken = default) => Task.CompletedTask;
+        public Task InsertRange(IEnumerable<LotteryHistory> lotteryHistories, CancellationToken cancellationToken = default)
+        {
+            InsertRangeCalled = true;
+            return Task.CompletedTask;
+        }
         public Task<IReadOnlyList<LotteryHistory>> List(string lotteryConfigId, CancellationToken cancellationToken = default) =>
             Task.FromResult(history);
         public Task Update(LotteryHistory lotteryHistory, CancellationToken cancellationToken = default) => Task.CompletedTask;
+    }
+
+    private sealed class TestHistoryProvider(params LotteryHistory[] history) : ILotteryHistoryProvider
+    {
+        public bool ImportCalled { get; private set; }
+
+        public Task<IReadOnlyList<LotteryHistory>> Import(
+            LotteryConfig lotteryConfig,
+            CancellationToken cancellationToken = default)
+        {
+            ImportCalled = true;
+            return Task.FromResult<IReadOnlyList<LotteryHistory>>(history);
+        }
     }
 
     private sealed class TestErrorResolver : IErrorInfoResolver
     {
         public ErrorInfo Resolve(string errorCode, Dictionary<string, string> replaces = null) => new(
             errorCode,
-            errorCode == nameof(ErrorCode.Conflict) ? ErrorType.Conflict : ErrorType.NotFound,
+            errorCode == nameof(ErrorCode.UnprocessableContent)
+                ? ErrorType.UnprocessableContent
+                : errorCode == nameof(ErrorCode.Conflict)
+                    ? ErrorType.Conflict
+                    : ErrorType.NotFound,
             errorCode);
     }
 }

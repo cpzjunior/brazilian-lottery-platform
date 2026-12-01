@@ -15,7 +15,7 @@ public class ErrorInfoResolverTests
     [InlineData("forbidden", "Forbidden", ErrorType.Forbidden, "Access denied.")]
     [InlineData("NOTFOUND", "NotFound", ErrorType.NotFound, "Resource not found.")]
     [InlineData("Conflict", "Conflict", ErrorType.Conflict, "State conflict.")]
-    [InlineData("UnprocessableCode", "UnprocessableCode", ErrorType.UnprocessableContent, "Unprocessable entity.")]
+    [InlineData("UnprocessableContent", "UnprocessableContent", ErrorType.UnprocessableContent, "Unprocessable entity.")]
     [InlineData("TooManyRequests", "TooManyRequests", ErrorType.TooManyRequests, "Too many requests.")]
     [InlineData("InvalidRequest", "InvalidRequest", ErrorType.BadRequest, "Request body is invalid.")]
     [InlineData("SavingError", "SavingError", ErrorType.InternalServerError, "An error occurred while trying to save the record.")]
@@ -48,7 +48,7 @@ public class ErrorInfoResolverTests
     [Fact]
     public void Resolve_EnumValueMissingFromRegistry_ReturnsUnknownError()
     {
-        ErrorInfo result = resolver.Resolve(nameof(ErrorCode.FieldRequired));
+        ErrorInfo result = resolver.Resolve("MissingErrorCode");
 
         Assert.Equal("UnknownError", result.Code);
         Assert.Equal(ErrorType.InternalServerError, result.Type);

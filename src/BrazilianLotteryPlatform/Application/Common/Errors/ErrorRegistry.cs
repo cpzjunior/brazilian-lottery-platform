@@ -38,9 +38,9 @@ public static class ErrorRegistry
             Type: ErrorType.Conflict,
             Message: "State conflict."
         ),
-        [ErrorCode.UnprocessableCode] = new ErrorRegistryItem
+        [ErrorCode.UnprocessableContent] = new ErrorRegistryItem
         (
-            Code: ErrorCode.UnprocessableCode.ToString(),
+            Code: ErrorCode.UnprocessableContent.ToString(),
             Type: ErrorType.UnprocessableContent,
             Message: "Unprocessable entity."
         ),

@@ -28,7 +28,7 @@ public enum ErrorCode
     /// <summary>
     /// Indicates that the request is syntactically valid but cannot be processed.
     /// </summary>
-    UnprocessableCode,
+    UnprocessableContent,
 
     /// <summary>
     /// Indicates that the request limit has been exceeded.
@@ -49,39 +49,4 @@ public enum ErrorCode
     /// Indicates that a record could not be saved.
     /// </summary>
     SavingError,
-
-    /// <summary>
-    /// Indicates that a required field was not provided.
-    /// </summary>
-    FieldRequired,
-
-    /// <summary>
-    /// Indicates that a date is earlier than the permitted minimum.
-    /// </summary>
-    DateTooEarly,
-
-    /// <summary>
-    /// Indicates that a date is later than the permitted maximum.
-    /// </summary>
-    DateTooLate,
-
-    /// <summary>
-    /// Indicates that a value is smaller than the permitted minimum.
-    /// </summary>
-    ValueTooSmall,
-
-    /// <summary>
-    /// Indicates that a value is larger than the permitted maximum.
-    /// </summary>
-    ValueTooLarge,
-
-    /// <summary>
-    /// Indicates that a value is shorter than the permitted minimum length.
-    /// </summary>
-    LengthTooShort,
-
-    /// <summary>
-    /// Indicates that a value is longer than the permitted maximum length.
-    /// </summary>
-    LengthTooLong,
 }
