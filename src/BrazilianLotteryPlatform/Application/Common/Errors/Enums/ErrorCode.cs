@@ -6,6 +6,11 @@
 public enum ErrorCode
 {
     /// <summary>
+    /// Indicates a bad request
+    /// </summary>
+    BadRequest,
+
+    /// <summary>
     /// Indicates that authentication is required or has failed.
     /// </summary>
     Unauthorized,

@@ -51,17 +51,15 @@ public class LotteryOptimizationService : ILotteryOptimizationService
         LotteryOptimizationRequest request,
         CancellationToken cancellationToken = default)
     {
-        ArgumentNullException.ThrowIfNull(request);
-
-        if (request.MaxIterations <= 0 ||
+        if (request is null ||
+            request.MaxIterations <= 0 ||
             request.GamesPerDraw <= 0 ||
             request.MinimumImprovement < 0 ||
             request.ConvergenceTolerance < 0 ||
             request.IntegerConvergenceTolerance < 0)
         {
-            throw new ArgumentOutOfRangeException(
-                nameof(request),
-                "Optimization request contains invalid values.");
+            return Result<LotteryConfig>.Failure(
+                _errorInfoResolver.Resolve(ErrorCode.BadRequest.ToString()));
         }
 
         LotteryConfig lotteryConfig =

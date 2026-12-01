@@ -14,6 +14,12 @@ public static class ErrorRegistry
     public static readonly IReadOnlyDictionary<ErrorCode, ErrorRegistryItem> Errors =
     new Dictionary<ErrorCode, ErrorRegistryItem>
     {
+        [ErrorCode.BadRequest] = new ErrorRegistryItem
+        (
+            Code: ErrorCode.BadRequest.ToString(),
+            Type: ErrorType.BadRequest,
+            Message: "Bad request."
+        ),
         [ErrorCode.Unauthorized] = new ErrorRegistryItem
         (
             Code: ErrorCode.Unauthorized.ToString(),

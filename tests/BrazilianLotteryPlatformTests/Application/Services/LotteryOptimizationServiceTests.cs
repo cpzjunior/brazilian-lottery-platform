@@ -6,7 +6,6 @@ using BrazilianLotteryPlatform.Application.Interfaces.Repositories;
 using BrazilianLotteryPlatform.Application.Interfaces.Resolvers;
 using BrazilianLotteryPlatform.Application.Services;
 using BrazilianLotteryPlatform.Domain.Entities;
-using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
@@ -17,24 +16,26 @@ namespace BrazilianLotteryPlatformTests.Application.Services;
 public class LotteryOptimizationServiceTests
 {
     [Fact]
-    public async Task Optimize_WithNullRequest_ThrowsArgumentNullException()
+    public async Task Optimize_WithNullRequest_ReturnsBadRequest()
     {
         LotteryOptimizationService service = CreateService(CreateConfig("test"), []);
 
-        await Assert.ThrowsAsync<ArgumentNullException>(() =>
-            service.Optimize("test", null!));
+        var result = await service.Optimize("test", null!);
+        Assert.False(result.IsSuccess);
+        Assert.Equal(ErrorType.BadRequest, result.Error.Type);
     }
 
     [Fact]
-    public async Task Optimize_WithInvalidRequest_ThrowsArgumentOutOfRangeException()
+    public async Task Optimize_WithInvalidRequest_ReturnsBadRequest()
     {
         LotteryOptimizationService service = CreateService(CreateConfig("test"), []);
 
-        await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() =>
-            service.Optimize("test", new LotteryOptimizationRequest
+        var result = await service.Optimize("test", new LotteryOptimizationRequest
             {
                 MaxIterations = 0
-            }));
+            });
+        Assert.False(result.IsSuccess);
+        Assert.Equal(ErrorType.BadRequest, result.Error.Type);
     }
 
     [Fact]
@@ -224,11 +225,13 @@ public class LotteryOptimizationServiceTests
     {
         public ErrorInfo Resolve(string errorCode, Dictionary<string, string> replaces = null) => new(
             errorCode,
-            errorCode == nameof(ErrorCode.UnprocessableContent)
-                ? ErrorType.UnprocessableContent
-                : errorCode == nameof(ErrorCode.Conflict)
-                    ? ErrorType.Conflict
-                    : ErrorType.NotFound,
+            errorCode switch
+            {
+                "BadRequest" => ErrorType.BadRequest,
+                "UnprocessableContent" => ErrorType.UnprocessableContent,
+                "Conflict" => ErrorType.Conflict,
+                _ => ErrorType.NotFound
+            },
             errorCode);
     }
 }
