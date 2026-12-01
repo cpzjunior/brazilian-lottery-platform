@@ -137,19 +137,19 @@ public class LotteryHistoryProviderTests
 
     private sealed class StubHttpMessageHandler : HttpMessageHandler
     {
-        private readonly HttpStatusCode statusCode;
-        private readonly string content;
+        private readonly HttpStatusCode _statusCode;
+        private readonly string _content;
 
         public StubHttpMessageHandler()
         {
-            statusCode = HttpStatusCode.OK;
-            content = string.Empty;
+            _statusCode = HttpStatusCode.OK;
+            _content = string.Empty;
         }
 
         public StubHttpMessageHandler(HttpStatusCode statusCode, string content)
         {
-            this.statusCode = statusCode;
-            this.content = content;
+            _statusCode = statusCode;
+            _content = content;
         }
 
         public string RequestPath { get; private set; }
@@ -167,9 +167,9 @@ public class LotteryHistoryProviderTests
             if (ResponseFactory is not null)
                 return ResponseFactory(request, cancellationToken);
 
-            HttpResponseMessage response = new(statusCode)
+            HttpResponseMessage response = new(_statusCode)
             {
-                Content = new StringContent(content, Encoding.UTF8, "text/csv")
+                Content = new StringContent(_content, Encoding.UTF8, "text/csv")
             };
             return Task.FromResult(response);
         }

@@ -35,14 +35,9 @@ public class LotteryOptimizationService : ILotteryOptimizationService
         ILotteryConfigRepository lotteryConfigRepository,
         ILotteryHistoryRepository lotteryHistoryRepository)
     {
-        _errorInfoResolver = errorInfoResolver
-            ?? throw new ArgumentNullException(nameof(errorInfoResolver));
-
-        _lotteryConfigRepository = lotteryConfigRepository
-            ?? throw new ArgumentNullException(nameof(lotteryConfigRepository));
-
-        _lotteryHistoryRepository = lotteryHistoryRepository
-            ?? throw new ArgumentNullException(nameof(lotteryHistoryRepository));
+        _errorInfoResolver = errorInfoResolver ?? throw new ArgumentNullException(nameof(errorInfoResolver));
+        _lotteryConfigRepository = lotteryConfigRepository ?? throw new ArgumentNullException(nameof(lotteryConfigRepository));
+        _lotteryHistoryRepository = lotteryHistoryRepository ?? throw new ArgumentNullException(nameof(lotteryHistoryRepository));
     }
 
     /// <inheritdoc />

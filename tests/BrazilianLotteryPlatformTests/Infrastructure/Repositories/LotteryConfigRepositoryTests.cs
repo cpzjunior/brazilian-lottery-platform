@@ -114,11 +114,11 @@ public class LotteryConfigRepositoryTests
 
     private sealed class TestDatabase : IAsyncDisposable
     {
-        private readonly SqliteConnection connection;
+        private readonly SqliteConnection _connection;
 
         private TestDatabase(SqliteConnection connection, ApplicationDbContext context)
         {
-            this.connection = connection;
+            _connection = connection;
             Context = context;
         }
 
@@ -141,7 +141,7 @@ public class LotteryConfigRepositoryTests
         public async ValueTask DisposeAsync()
         {
             await Context.DisposeAsync();
-            await connection.DisposeAsync();
+            await _connection.DisposeAsync();
         }
     }
 }

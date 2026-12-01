@@ -17,7 +17,7 @@ namespace BrazilianLotteryPlatform.Presentation.Mcp.Tools;
 [McpServerToolType]
 public sealed class LotteryOptimizationTools
 {
-    private readonly ILotteryOptimizationService lotteryOptimizationService;
+    private readonly ILotteryOptimizationService _lotteryOptimizationService;
 
     /// <summary>
     /// Initializes a new instance of the LotteryOptimizationTools class.
@@ -25,7 +25,7 @@ public sealed class LotteryOptimizationTools
     /// <param name="lotteryOptimizationService">The service used to provide operations for optimizing lottery configurations.</param>
     public LotteryOptimizationTools(ILotteryOptimizationService lotteryOptimizationService)
     {
-        this.lotteryOptimizationService = lotteryOptimizationService ?? throw new ArgumentNullException(nameof(lotteryOptimizationService));
+        _lotteryOptimizationService = lotteryOptimizationService ?? throw new ArgumentNullException(nameof(lotteryOptimizationService));
     }
 
     /// <summary>
@@ -42,7 +42,7 @@ public sealed class LotteryOptimizationTools
         LotteryOptimizationRequest request,
         CancellationToken cancellationToken = default)
     {
-        return lotteryOptimizationService.Optimize(
+        return _lotteryOptimizationService.Optimize(
             lotteryConfigId,
             request,
             cancellationToken);

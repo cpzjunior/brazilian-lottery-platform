@@ -19,7 +19,7 @@ namespace BrazilianLotteryPlatform.Presentation.Mcp.Tools;
 [McpServerToolType]
 public class LotteryGameTools
 {
-    private readonly ILotteryGameService lotteryGameService;
+    private readonly ILotteryGameService _lotteryGameService;
 
     /// <summary>
     /// Initializes a new instance of the LotteryGameTools class.
@@ -27,7 +27,7 @@ public class LotteryGameTools
     /// <param name="lotteryGameService">The service used to provide operations for managing lottery games.</param>
     public LotteryGameTools(ILotteryGameService lotteryGameService)
     {
-        this.lotteryGameService = lotteryGameService ?? throw new ArgumentNullException(nameof(lotteryGameService));
+        _lotteryGameService = lotteryGameService ?? throw new ArgumentNullException(nameof(lotteryGameService));
     }
 
     /// <summary>
@@ -44,7 +44,7 @@ public class LotteryGameTools
         [Description("The available budget.")] decimal budget,
         CancellationToken cancellationToken = default)
     {
-        return lotteryGameService.DistributeBudget(
+        return _lotteryGameService.DistributeBudget(
             lotteryConfigId,
             budget,
             cancellationToken);
@@ -64,7 +64,7 @@ public class LotteryGameTools
         [Description("The requested game groups, each containing the number of selected numbers and the quantity of games.")] IReadOnlyList<LotteryGameRequest> requests,
         CancellationToken cancellationToken = default)
     {
-        return lotteryGameService.Generate(
+        return _lotteryGameService.Generate(
             lotteryConfigId,
             requests,
             cancellationToken);
@@ -84,7 +84,7 @@ public class LotteryGameTools
         [Description("The budget available for generating lottery games.")] LotteryBudgetGameRequest request,
         CancellationToken cancellationToken = default)
     {
-        return lotteryGameService.GenerateByBudget(
+        return _lotteryGameService.GenerateByBudget(
             lotteryConfigId,
             request,
             cancellationToken);

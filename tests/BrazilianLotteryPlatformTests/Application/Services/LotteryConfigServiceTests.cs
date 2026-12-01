@@ -129,9 +129,9 @@ public class LotteryConfigServiceTests
 
     private sealed class ConfigRepository : ILotteryConfigRepository
     {
-        private readonly LotteryConfig config;
+        private readonly LotteryConfig _config;
 
-        public ConfigRepository(LotteryConfig config) => this.config = config;
+        public ConfigRepository(LotteryConfig config) => _config = config;
         public bool InsertCalled { get; private set; }
         public bool DeleteCalled { get; private set; }
 
@@ -144,7 +144,7 @@ public class LotteryConfigServiceTests
         public Task<LotteryConfig> GetById(
             string id,
             CancellationToken cancellationToken = default) =>
-            Task.FromResult(config!);
+            Task.FromResult(_config!);
 
         public Task Insert(LotteryConfig lotteryConfig, CancellationToken cancellationToken = default)
         {
@@ -154,7 +154,7 @@ public class LotteryConfigServiceTests
 
         public Task<IReadOnlyList<LotteryConfig>> List(
             CancellationToken cancellationToken = default) =>
-            Task.FromResult<IReadOnlyList<LotteryConfig>>(config is null ? [] : [config]);
+            Task.FromResult<IReadOnlyList<LotteryConfig>>(_config is null ? [] : [_config]);
 
         public Task Update(LotteryConfig lotteryConfig, CancellationToken cancellationToken = default) =>
             Task.CompletedTask;

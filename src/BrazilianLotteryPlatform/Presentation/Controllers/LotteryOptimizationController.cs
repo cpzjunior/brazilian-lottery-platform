@@ -15,7 +15,7 @@ namespace BrazilianLotteryPlatform.Presentation.Controllers;
 [Route("api/lottery/optimization")]
 public sealed class LotteryOptimizationController : ControllerBase
 {
-    private readonly ILotteryOptimizationService lotteryOptimizationService;
+    private readonly ILotteryOptimizationService _lotteryOptimizationService;
 
     /// <summary>
     /// Initializes a new instance of the LotteryOptimizationController class.
@@ -24,7 +24,7 @@ public sealed class LotteryOptimizationController : ControllerBase
     public LotteryOptimizationController(
         ILotteryOptimizationService lotteryOptimizationService)
     {
-        this.lotteryOptimizationService = lotteryOptimizationService ?? throw new ArgumentNullException(nameof(lotteryOptimizationService));
+        _lotteryOptimizationService = lotteryOptimizationService ?? throw new ArgumentNullException(nameof(lotteryOptimizationService));
     }
 
     /// <summary>
@@ -40,7 +40,7 @@ public sealed class LotteryOptimizationController : ControllerBase
         [FromBody] LotteryOptimizationRequest request,
         CancellationToken cancellationToken)
     {
-        var result = await lotteryOptimizationService.Optimize(
+        var result = await _lotteryOptimizationService.Optimize(
             lotteryConfigId,
             request,
             cancellationToken);

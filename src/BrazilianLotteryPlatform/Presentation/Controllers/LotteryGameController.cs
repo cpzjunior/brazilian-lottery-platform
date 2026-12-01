@@ -15,7 +15,7 @@ namespace BrazilianLotteryPlatform.Presentation.Controllers;
 [Route("api/lottery/game")]
 public class LotteryGameController : ControllerBase
 {
-    private readonly ILotteryGameService lotteryGameService;
+    private readonly ILotteryGameService _lotteryGameService;
 
     /// <summary>
     /// Initializes a new instance of the LotteryGameController class.
@@ -24,7 +24,7 @@ public class LotteryGameController : ControllerBase
     public LotteryGameController(
         ILotteryGameService lotteryGameService)
     {
-        this.lotteryGameService = lotteryGameService ?? throw new ArgumentNullException(nameof(lotteryGameService));
+        _lotteryGameService = lotteryGameService ?? throw new ArgumentNullException(nameof(lotteryGameService));
     }
 
     /// <summary>
@@ -40,7 +40,7 @@ public class LotteryGameController : ControllerBase
         [FromBody] decimal budget,
         CancellationToken cancellationToken)
     {
-        var result = await lotteryGameService.DistributeBudget(
+        var result = await _lotteryGameService.DistributeBudget(
             lotteryConfigId,
             budget,
             cancellationToken);
@@ -66,7 +66,7 @@ public class LotteryGameController : ControllerBase
         [FromBody] IReadOnlyList<LotteryGameRequest> requests,
         CancellationToken cancellationToken)
     {
-        var result = await lotteryGameService.Generate(
+        var result = await _lotteryGameService.Generate(
             lotteryConfigId,
             requests,
             cancellationToken);
@@ -92,7 +92,7 @@ public class LotteryGameController : ControllerBase
         [FromBody] LotteryBudgetGameRequest request,
         CancellationToken cancellationToken)
     {
-        var result = await lotteryGameService.GenerateByBudget(
+        var result = await _lotteryGameService.GenerateByBudget(
             lotteryConfigId,
             request,
             cancellationToken);
