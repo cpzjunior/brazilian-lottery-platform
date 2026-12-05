@@ -1,4 +1,5 @@
-🇺🇸 [English](README.md) | 🇧🇷 [Português](README.pt-BR.md)
+| 🇺🇸 [en](README.md) | 🇧🇷 [pt-BR](README.pt-BR.md) |
+|---|---|
 
 # Plataforma de Loterias Brasileiras
 
