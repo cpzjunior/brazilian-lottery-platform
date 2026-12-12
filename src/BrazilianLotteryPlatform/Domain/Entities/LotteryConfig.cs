@@ -6,6 +6,12 @@
 public class LotteryConfig
 {
     /// <summary>
+    /// The smallest allowed gap epsilon. It keeps log(gapRatio + epsilon) positive in the score,
+    /// including for numbers from the latest draw, whose gap ratio is zero.
+    /// </summary>
+    public const double MinimumGapEpsilon = 1.1;
+
+    /// <summary>
     /// The unique identifier of the lottery configuration.
     /// </summary>
     public required string Id { get; init; }

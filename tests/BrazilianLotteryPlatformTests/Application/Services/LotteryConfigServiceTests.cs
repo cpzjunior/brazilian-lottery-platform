@@ -114,6 +114,39 @@ public class LotteryConfigServiceTests
         Assert.True(repository.DeleteCalled);
     }
 
+    [Theory]
+    [InlineData(0.001, 1.1)]
+    [InlineData(1.0, 1.1)]
+    [InlineData(double.NaN, 1.1)]
+    [InlineData(1.25, 1.25)]
+    public async Task Create_RaisesGapEpsilonToMinimum(double gapEpsilon, double expected)
+    {
+        ConfigRepository repository = new(null);
+        LotteryConfigService service = new(new TestErrorResolver(), repository);
+        LotteryConfig config = CreateConfig("test");
+        config.GapEpsilon = gapEpsilon;
+
+        var result = await service.Create(config);
+
+        Assert.True(result.IsSuccess);
+        Assert.Equal(expected, config.GapEpsilon);
+    }
+
+    [Theory]
+    [InlineData(0.5, 1.1)]
+    [InlineData(2.0, 2.0)]
+    public async Task Update_RaisesGapEpsilonToMinimum(double gapEpsilon, double expected)
+    {
+        LotteryConfig config = CreateConfig("test");
+        config.GapEpsilon = gapEpsilon;
+        LotteryConfigService service = new(new TestErrorResolver(), new ConfigRepository(config));
+
+        var result = await service.Update(config);
+
+        Assert.True(result.IsSuccess);
+        Assert.Equal(expected, config.GapEpsilon);
+    }
+
     private static LotteryConfig CreateConfig(string id)
     {
         return new LotteryConfig

@@ -22,6 +22,11 @@ namespace BrazilianLotteryPlatform.Application.Services;
 /// </summary>
 public class LotteryOptimizationService : ILotteryOptimizationService
 {
+    /// <summary>
+    /// The number of decimal places kept in optimized decimal parameters.
+    /// </summary>
+    private const int DoubleParameterDecimals = 2;
+
     private readonly IErrorInfoResolver _errorInfoResolver;
     private readonly ILotteryConfigRepository _lotteryConfigRepository;
     private readonly ILotteryHistoryRepository _lotteryHistoryRepository;
@@ -55,9 +60,7 @@ public class LotteryOptimizationService : ILotteryOptimizationService
         if (request is null ||
             request.MaxIterations <= 0 ||
             request.GamesPerDraw <= 0 ||
-            request.MinimumImprovement < 0 ||
-            request.ConvergenceTolerance < 0 ||
-            request.IntegerConvergenceTolerance < 0)
+            request.MinimumImprovement < 0)
         {
             return Result<LotteryConfig>.Failure(
                 _errorInfoResolver.Resolve(ErrorCode.BadRequest.ToString()));
@@ -108,7 +111,7 @@ public class LotteryOptimizationService : ILotteryOptimizationService
                 (x, value) => x.RecentWindowSize = value,
                 _ => 1,
                 _ => history.Count,
-                [30, 10, 2, 1],
+                [100, 30, 10],
                 currentScore,
                 out currentScore,
                 cancellationToken);
@@ -121,7 +124,7 @@ public class LotteryOptimizationService : ILotteryOptimizationService
                 x => x.Lambda,
                 (x, value) => x.Lambda = value,
                 0, 1,
-                [0.1, 0.05, 0.01],
+                [0.2, 0.1],
                 currentScore,
                 out currentScore,
                 cancellationToken);
@@ -134,7 +137,7 @@ public class LotteryOptimizationService : ILotteryOptimizationService
                 x => x.Alpha,
                 (x, value) => x.Alpha = value,
                 0, 5,
-                [0.5, 0.1, 0.01],
+                [0.5, 0.1],
                 currentScore,
                 out currentScore,
                 cancellationToken);
@@ -147,7 +150,7 @@ public class LotteryOptimizationService : ILotteryOptimizationService
                 x => x.Beta,
                 (x, value) => x.Beta = value,
                 0, 5,
-                [0.5, 0.1, 0.01],
+                [0.5, 0.1],
                 currentScore,
                 out currentScore,
                 cancellationToken);
@@ -160,7 +163,7 @@ public class LotteryOptimizationService : ILotteryOptimizationService
                 x => x.Gamma,
                 (x, value) => x.Gamma = value,
                 0, 5,
-                [0.5, 0.1, 0.01],
+                [0.5, 0.1],
                 currentScore,
                 out currentScore,
                 cancellationToken);
@@ -173,7 +176,7 @@ public class LotteryOptimizationService : ILotteryOptimizationService
                 x => x.Delta,
                 (x, value) => x.Delta = value,
                 0, 5,
-                [0.5, 0.1, 0.01],
+                [0.5, 0.1],
                 currentScore,
                 out currentScore,
                 cancellationToken);
@@ -185,8 +188,10 @@ public class LotteryOptimizationService : ILotteryOptimizationService
                 lotteryConfig, evaluator, request,
                 x => x.GapEpsilon,
                 (x, value) => x.GapEpsilon = value,
-                0.000001, 1,
-                [0.1, 0.01, 0.001],
+                // Below 1, log(gapRatio + epsilon) turns negative for numbers drawn
+                // more recently than average and their score drops to zero.
+                LotteryConfig.MinimumGapEpsilon, 3,
+                [0.5, 0.1],
                 currentScore,
                 out currentScore,
                 cancellationToken);
@@ -276,7 +281,7 @@ public class LotteryOptimizationService : ILotteryOptimizationService
                 (x, value) => x.MinSum = value,
                 GetMinimumSum,
                 GetMaximumSum,
-                [50, 10, 1],
+                [50, 10],
                 currentScore,
                 out currentScore,
                 cancellationToken,
@@ -291,7 +296,7 @@ public class LotteryOptimizationService : ILotteryOptimizationService
                 (x, value) => x.MaxSum = value,
                 GetMinimumSum,
                 GetMaximumSum,
-                [50, 10, 1],
+                [50, 10],
                 currentScore,
                 out currentScore,
                 cancellationToken,
@@ -469,17 +474,23 @@ public class LotteryOptimizationService : ILotteryOptimizationService
 
                 double currentValue = getter(config);
 
+                // Rounded so the saved values stay at the step precision,
+                // without floating-point residue such as 1.2000000000000002.
                 double[] candidates =
                 [
-                    Math.Clamp(
-                        currentValue - step,
-                        minimum,
-                        maximum),
+                    Math.Round(
+                        Math.Clamp(
+                            currentValue - step,
+                            minimum,
+                            maximum),
+                        DoubleParameterDecimals),
 
-                    Math.Clamp(
-                        currentValue + step,
-                        minimum,
-                        maximum)
+                    Math.Round(
+                        Math.Clamp(
+                            currentValue + step,
+                            minimum,
+                            maximum),
+                        DoubleParameterDecimals)
                 ];
 
                 LotteryConfig bestConfig = config;

@@ -12,19 +12,13 @@ public sealed record LotteryOptimizationRequest
     public int MaxIterations { get; init; } = 20;
 
     /// <summary>
-    /// Gets the minimum improvement required to accept a candidate.
+    /// Gets the minimum improvement, in average hits per game, required to accept a candidate
+    /// and to start another iteration.
     /// </summary>
-    public double MinimumImprovement { get; init; } = 0.0001;
-
-    /// <summary>
-    /// Gets the convergence tolerance for decimal parameters.
-    /// </summary>
-    public double ConvergenceTolerance { get; init; } = 0.001;
-
-    /// <summary>
-    /// Gets the convergence tolerance for integer parameters.
-    /// </summary>
-    public int IntegerConvergenceTolerance { get; init; } = 1;
+    /// <remarks>
+    /// Improvements smaller than about 0.01 are within the random noise of a historical simulation.
+    /// </remarks>
+    public double MinimumImprovement { get; init; } = 0.01;
 
     /// <summary>
     /// Gets the number of games generated for each historical draw.

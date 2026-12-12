@@ -71,6 +71,8 @@ public class LotteryConfigService : ILotteryConfigService
                 _errorInfoResolver.Resolve(ErrorCode.Conflict.ToString()));
         }
 
+        ApplyMinimumValues(lotteryConfig);
+
         await _lotteryConfigRepository.Insert(lotteryConfig, cancellationToken);
 
         return ResultEmpty.Success();
@@ -89,6 +91,8 @@ public class LotteryConfigService : ILotteryConfigService
             return ResultEmpty.Failure(
                 _errorInfoResolver.Resolve(ErrorCode.NotFound.ToString()));
         }
+
+        ApplyMinimumValues(lotteryConfig);
 
         await _lotteryConfigRepository.Update(lotteryConfig, cancellationToken);
 
@@ -112,5 +116,16 @@ public class LotteryConfigService : ILotteryConfigService
         await _lotteryConfigRepository.Delete(id, cancellationToken);
 
         return ResultEmpty.Success();
+    }
+
+    /// <summary>
+    /// Raises values below their allowed minimum to that minimum.
+    /// </summary>
+    /// <param name="lotteryConfig">The configuration to adjust.</param>
+    private static void ApplyMinimumValues(LotteryConfig lotteryConfig)
+    {
+        // Written as a negated comparison so NaN is also replaced.
+        if (!(lotteryConfig.GapEpsilon >= LotteryConfig.MinimumGapEpsilon))
+            lotteryConfig.GapEpsilon = LotteryConfig.MinimumGapEpsilon;
     }
 }

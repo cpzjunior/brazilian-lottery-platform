@@ -96,7 +96,7 @@ Recupera todas as configurações de loteria.
     "alpha": 1.0,
     "beta": 1.0,
     "gamma": 1.0,
-    "gapEpsilon": 0.001,
+    "gapEpsilon": 1.2,
     "delta": 1.0
   }
 ]
@@ -336,9 +336,7 @@ A otimização parte dos valores atualmente armazenados na configuração e pers
 ```json
 {
   "maxIterations": 20,
-  "minimumImprovement": 0.0001,
-  "convergenceTolerance": 0.001,
-  "integerConvergenceTolerance": 1,
+  "minimumImprovement": 0.01,
   "gamesPerDraw": 1,
   "randomSeed": 12345
 }
