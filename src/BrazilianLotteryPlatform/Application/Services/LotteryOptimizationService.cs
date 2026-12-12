@@ -8,6 +8,7 @@ using BrazilianLotteryPlatform.Application.Interfaces.Repositories;
 using BrazilianLotteryPlatform.Application.Interfaces.Resolvers;
 using BrazilianLotteryPlatform.Application.Interfaces.Services;
 using BrazilianLotteryPlatform.Domain.Entities;
+using BrazilianLotteryPlatform.Domain.Helpers;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -527,17 +528,11 @@ public class LotteryOptimizationService : ILotteryOptimizationService
     /// </summary>
     private static int GetMaximumBins(LotteryConfig config)
     {
-        int totalNumbers =
-            config.MaxValue - config.MinValue + 1;
-
-        int numberOfBins =
-            totalNumbers / config.MinNumbersPerGame;
-
         return Math.Max(
             1,
             Math.Min(
                 config.MinNumbersPerGame,
-                numberOfBins));
+                LotteryFilterHelper.GetBinCount(config)));
     }
 
     /// <summary>

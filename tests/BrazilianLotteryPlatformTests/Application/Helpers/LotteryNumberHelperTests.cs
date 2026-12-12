@@ -223,6 +223,106 @@ public class LotteryNumberHelperTests
         Assert.Single(result);
     }
 
+    [Fact]
+    public void GenerateLotteryNumbers_LimitsBothEvenAndOddCounts()
+    {
+        LotteryConfig config = CreateConfig();
+
+        IReadOnlyList<HashSet<int>> result =
+            LotteryNumberHelper.GenerateLotteryNumbers(
+                config,
+                [],
+                CreateScores(),
+                numberOfGames: 5,
+                numbersPerGame: 3,
+                random: new Random(42));
+
+        Assert.NotEmpty(result);
+
+        foreach (HashSet<int> game in result)
+        {
+            int evenCount = game.Count(number => number % 2 == 0);
+            int oddCount = game.Count - evenCount;
+
+            Assert.InRange(evenCount, 1, config.MaxParity);
+            Assert.InRange(oddCount, 1, config.MaxParity);
+        }
+    }
+
+    [Theory]
+    [InlineData(15)]
+    [InlineData(16)]
+    [InlineData(17)]
+    [InlineData(18)]
+    [InlineData(19)]
+    [InlineData(20)]
+    public void GenerateLotteryNumbers_ForLotofacil_GeneratesEveryGameSize(int numbersPerGame)
+    {
+        LotteryConfig config = LotteryFilterHelperTests.CreateLotofacilConfig();
+
+        IReadOnlyList<HashSet<int>> result =
+            LotteryNumberHelper.GenerateLotteryNumbers(
+                config,
+                CreateRandomHistory(config, drawSize: 15, seed: 1),
+                CreateUniformScores(config),
+                numberOfGames: 5,
+                numbersPerGame: numbersPerGame,
+                random: new Random(42));
+
+        Assert.Equal(5, result.Count);
+        Assert.All(result, game => Assert.Equal(numbersPerGame, game.Count));
+    }
+
+    [Theory]
+    [InlineData(6)]
+    [InlineData(10)]
+    [InlineData(14)]
+    [InlineData(20)]
+    public void GenerateLotteryNumbers_ForMegaSena_GeneratesEveryGameSize(int numbersPerGame)
+    {
+        LotteryConfig config = LotteryFilterHelperTests.CreateMegaSenaConfig();
+
+        IReadOnlyList<HashSet<int>> result =
+            LotteryNumberHelper.GenerateLotteryNumbers(
+                config,
+                CreateRandomHistory(config, drawSize: 6, seed: 2),
+                CreateUniformScores(config),
+                numberOfGames: 5,
+                numbersPerGame: numbersPerGame,
+                random: new Random(42));
+
+        Assert.Equal(5, result.Count);
+        Assert.All(result, game => Assert.Equal(numbersPerGame, game.Count));
+    }
+
+    private static LotteryHistory[] CreateRandomHistory(LotteryConfig config, int drawSize, int seed)
+    {
+        Random random = new(seed);
+
+        return Enumerable.Range(1, 50)
+            .Select(draw => new LotteryHistory
+            {
+                LotteryConfigId = config.Id,
+                Draw = draw,
+                Numbers = Enumerable.Range(config.MinValue, config.MaxValue - config.MinValue + 1)
+                    .OrderBy(_ => random.Next())
+                    .Take(drawSize)
+                    .ToHashSet()
+            })
+            .ToArray();
+    }
+
+    private static NumberScore[] CreateUniformScores(LotteryConfig config)
+    {
+        return Enumerable.Range(config.MinValue, config.MaxValue - config.MinValue + 1)
+            .Select(number => new NumberScore
+            {
+                Number = number,
+                Score = 1
+            })
+            .ToArray();
+    }
+
     private static LotteryConfig CreateConfig()
     {
         return new LotteryConfig

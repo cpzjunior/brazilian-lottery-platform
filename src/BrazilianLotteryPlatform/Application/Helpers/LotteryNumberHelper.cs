@@ -73,6 +73,8 @@ public static class LotteryNumberHelper
         HashSet<int> lastDrawNumbers = history
             .FirstOrDefault()?.Numbers ?? [];
 
+        LotteryGameFilter filter = LotteryFilterHelper.CreateFilter(config, gameSize);
+
         int maximumAttempts = (int)Math.Min(
             int.MaxValue,
             Math.Max(MinimumAttempts, (long)numberOfGames * AttemptsPerGame));
@@ -109,16 +111,16 @@ public static class LotteryNumberHelper
             if (game.Count != gameSize)
                 continue;
 
-            if (!ValidateParity(config, game))
+            if (!ValidateParity(filter, game))
                 continue;
 
-            if (!ValidateSum(config, game))
+            if (!ValidateSum(filter, game))
                 continue;
 
-            if (!ValidateBins(config, game, gameSize))
+            if (!ValidateBins(config, filter, game))
                 continue;
 
-            if (!ValidateRepetition(config, game, lastDrawNumbers))
+            if (!ValidateRepetition(filter, game, lastDrawNumbers))
                 continue;
 
             if (!ValidateHistorySimilarity(history, game, gameSize))
@@ -194,81 +196,74 @@ public static class LotteryNumberHelper
     }
 
     /// <summary>
-    /// Validates the number of even selections in a game.
+    /// Validates the balance between even and odd selections in a game.
     /// </summary>
-    /// <param name="config">Lottery configuration settings.</param>
+    /// <param name="filter">Validation limits for the game size.</param>
     /// <param name="game">The generated game.</param>
-    /// <returns>True when the parity constraints are satisfied.</returns>
+    /// <returns>True when neither the even nor the odd count exceeds the parity limit.</returns>
     private static bool ValidateParity(
-        LotteryConfig config,
+        LotteryGameFilter filter,
         HashSet<int> game)
     {
         int evenCount = game.Count(number => number % 2 == 0);
+        int oddCount = game.Count - evenCount;
 
-        return evenCount <= config.MaxParity;
+        return Math.Max(evenCount, oddCount) <= filter.MaxParity;
     }
 
     /// <summary>
     /// Validates the sum of the selected numbers.
     /// </summary>
-    /// <param name="config">Lottery configuration settings.</param>
+    /// <param name="filter">Validation limits for the game size.</param>
     /// <param name="game">The generated game.</param>
     /// <returns>True when the sum constraints are satisfied.</returns>
     private static bool ValidateSum(
-        LotteryConfig config,
+        LotteryGameFilter filter,
         HashSet<int> game)
     {
         int sum = game.Sum();
 
-        return sum >= config.MinSum &&
-               sum <= config.MaxSum;
+        return sum >= filter.MinSum &&
+               sum <= filter.MaxSum;
     }
 
     /// <summary>
     /// Validates the distribution of selected numbers across the configured range bins.
     /// </summary>
     /// <param name="config">Lottery configuration settings.</param>
+    /// <param name="filter">Validation limits for the game size.</param>
     /// <param name="game">The generated game.</param>
-    /// <param name="gameSize">The number of selections in the game.</param>
     /// <returns>True when the bin coverage constraints are satisfied.</returns>
     private static bool ValidateBins(
         LotteryConfig config,
-        HashSet<int> game,
-        int gameSize)
+        LotteryGameFilter filter,
+        HashSet<int> game)
     {
-        int totalNumbers = config.MaxValue - config.MinValue + 1;
-
-        int numberOfBins = Math.Max(1, totalNumbers / gameSize);
-
-        double binSize = (double)totalNumbers / numberOfBins;
-
         int coveredBins = game
-            .Select(number => Math.Min(
-                (int)((number - config.MinValue) / binSize),
-                numberOfBins - 1))
+            .Select(number => LotteryFilterHelper.GetBin(config, filter.BinCount, number))
             .Distinct()
             .Count();
 
-        return coveredBins >= config.MinBins &&
-               coveredBins <= config.MaxBins;
+        return coveredBins >= filter.MinBins &&
+               coveredBins <= filter.MaxBins;
     }
 
     /// <summary>
     /// Validates the number of selections repeated from the latest draw.
     /// </summary>
-    /// <param name="config">Lottery configuration settings.</param>
+    /// <param name="filter">Validation limits for the game size.</param>
     /// <param name="game">The generated game.</param>
     /// <param name="lastDrawNumbers">Numbers from the latest draw.</param>
     /// <returns>True when the repetition constraints are satisfied.</returns>
     private static bool ValidateRepetition(
-        LotteryConfig config,
+        LotteryGameFilter filter,
         HashSet<int> game,
         HashSet<int> lastDrawNumbers)
     {
         int repeated = game.Count(lastDrawNumbers.Contains);
 
-        return repeated >= config.MinRepetition &&
-               repeated <= config.MaxRepetition;
+        return repeated >= filter.MinRepetition &&
+               repeated <= filter.MaxRepetition;
     }
 
     /// <summary>
