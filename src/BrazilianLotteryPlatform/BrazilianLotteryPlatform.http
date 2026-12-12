@@ -330,8 +330,8 @@ Content-Type: application/json
 
 {
   "maxIterations": 20,
-  "minimumImprovement": 0.001,
-  "convergenceTolerance": 0.01,
+  "minimumImprovement": 0.1,
+  "convergenceTolerance": 0.1,
   "integerConvergenceTolerance": 1,
   "gamesPerDraw": 1,
   "randomSeed": 123456
@@ -344,8 +344,8 @@ Content-Type: application/json
 
 {
   "maxIterations": 2,
-  "minimumImprovement": 0.001,
-  "convergenceTolerance": 0.01,
+  "minimumImprovement": 0.1,
+  "convergenceTolerance": 0.1,
   "integerConvergenceTolerance": 1,
   "gamesPerDraw": 1,
   "randomSeed": 123456
@@ -358,8 +358,8 @@ Content-Type: application/json
 
 {
   "maxIterations": 2,
-  "minimumImprovement": 0.0001,
-  "convergenceTolerance": 0.001,
+  "minimumImprovement": 0.1,
+  "convergenceTolerance": 0.1,
   "integerConvergenceTolerance": 1,
   "gamesPerDraw": 1,
   "randomSeed": 12345
