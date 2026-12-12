@@ -41,6 +41,50 @@ public static class LotteryNumberHelper
         if (numberOfGames <= 0)
             return [];
 
+        List<LotteryHistory> history = historyList
+            .OrderByDescending(draw => draw.Draw)
+            .ToList();
+
+        return GenerateFromOrderedHistory(
+            config,
+            history,
+            scoreList,
+            numberOfGames,
+            numbersPerGame,
+            random,
+            fixedNumbers,
+            fixedNumbersInAllGames);
+    }
+
+    /// <summary>
+    /// Generates lottery games from a history that is already ordered from the most recent draw.
+    /// </summary>
+    /// <remarks>
+    /// Used by historical simulations, which reuse the same ordered history for every draw
+    /// instead of copying and sorting it again.
+    /// </remarks>
+    /// <param name="config">Lottery configuration settings.</param>
+    /// <param name="history">Historical lottery draws, most recent first.</param>
+    /// <param name="scoreList">Numbers with their associated scores.</param>
+    /// <param name="numberOfGames">Number of games to generate.</param>
+    /// <param name="numbersPerGame">Number of selections in each game. Defaults to the configured minimum.</param>
+    /// <param name="random">The random number generator.</param>
+    /// <param name="fixedNumbers">Numbers to include in at least one game.</param>
+    /// <param name="fixedNumbersInAllGames">Whether to include fixed numbers in every game.</param>
+    /// <returns>A collection of unique games represented as sets of numbers.</returns>
+    internal static IReadOnlyList<HashSet<int>> GenerateFromOrderedHistory(
+        LotteryConfig config,
+        IReadOnlyList<LotteryHistory> history,
+        IEnumerable<NumberScore> scoreList,
+        int numberOfGames,
+        int? numbersPerGame = null,
+        Random random = null,
+        IEnumerable<int> fixedNumbers = null,
+        bool fixedNumbersInAllGames = false)
+    {
+        if (numberOfGames <= 0)
+            return [];
+
         random ??= Random.Shared;
 
         int gameSize = numbersPerGame ?? config.MinNumbersPerGame;
@@ -50,10 +94,6 @@ public static class LotteryNumberHelper
         {
             return [];
         }
-
-        List<LotteryHistory> history = historyList
-            .OrderByDescending(draw => draw.Draw)
-            .ToList();
 
         List<NumberScore> scores = scoreList
             .Where(score => score.Number >= config.MinValue &&
@@ -283,8 +323,29 @@ public static class LotteryNumberHelper
 
         int similarityThreshold = gameSize - 1;
 
-        return !history.Any(draw =>
-            game.Count(draw.Numbers.Contains) >= similarityThreshold);
+        // A draw is too similar when at most one selection is missing from it.
+        const int allowedMisses = 1;
+
+        for (int index = 0; index < history.Count; index++)
+        {
+            HashSet<int> drawNumbers = history[index].Numbers;
+
+            if (drawNumbers.Count < similarityThreshold)
+                continue;
+
+            int misses = 0;
+
+            foreach (int number in game)
+            {
+                if (!drawNumbers.Contains(number) && ++misses > allowedMisses)
+                    break;
+            }
+
+            if (misses <= allowedMisses)
+                return false;
+        }
+
+        return true;
     }
 
     /// <summary>

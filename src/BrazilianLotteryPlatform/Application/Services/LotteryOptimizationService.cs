@@ -83,11 +83,15 @@ public class LotteryOptimizationService : ILotteryOptimizationService
                 _errorInfoResolver.Resolve(ErrorCode.UnprocessableContent.ToString()));
         }
 
-        double currentScore = LotteryOptimizationHelper.Evaluate(
+        // Built once per run: the frequency statistics of every history prefix
+        // and the scores of configurations already evaluated stay in memory.
+        LotteryOptimizationEvaluator evaluator = new(
             lotteryConfig,
             history,
             request.GamesPerDraw,
             request.RandomSeed);
+
+        double currentScore = evaluator.Evaluate(lotteryConfig);
 
         for (int iteration = 0;
              iteration < request.MaxIterations;
@@ -99,7 +103,7 @@ public class LotteryOptimizationService : ILotteryOptimizationService
 
             // 1. Recent window
             lotteryConfig = OptimizeIntegerParameter(
-                lotteryConfig, history, request,
+                lotteryConfig, evaluator, request,
                 x => x.RecentWindowSize,
                 (x, value) => x.RecentWindowSize = value,
                 _ => 1,
@@ -113,7 +117,7 @@ public class LotteryOptimizationService : ILotteryOptimizationService
 
             // 2. Lambda
             lotteryConfig = OptimizeDoubleParameter(
-                lotteryConfig, history, request,
+                lotteryConfig, evaluator, request,
                 x => x.Lambda,
                 (x, value) => x.Lambda = value,
                 0, 1,
@@ -126,7 +130,7 @@ public class LotteryOptimizationService : ILotteryOptimizationService
 
             // 3. Alpha
             lotteryConfig = OptimizeDoubleParameter(
-                lotteryConfig, history, request,
+                lotteryConfig, evaluator, request,
                 x => x.Alpha,
                 (x, value) => x.Alpha = value,
                 0, 5,
@@ -139,7 +143,7 @@ public class LotteryOptimizationService : ILotteryOptimizationService
 
             // 4. Beta
             lotteryConfig = OptimizeDoubleParameter(
-                lotteryConfig, history, request,
+                lotteryConfig, evaluator, request,
                 x => x.Beta,
                 (x, value) => x.Beta = value,
                 0, 5,
@@ -152,7 +156,7 @@ public class LotteryOptimizationService : ILotteryOptimizationService
 
             // 5. Gamma
             lotteryConfig = OptimizeDoubleParameter(
-                lotteryConfig, history, request,
+                lotteryConfig, evaluator, request,
                 x => x.Gamma,
                 (x, value) => x.Gamma = value,
                 0, 5,
@@ -165,7 +169,7 @@ public class LotteryOptimizationService : ILotteryOptimizationService
 
             // 6. Delta
             lotteryConfig = OptimizeDoubleParameter(
-                lotteryConfig, history, request,
+                lotteryConfig, evaluator, request,
                 x => x.Delta,
                 (x, value) => x.Delta = value,
                 0, 5,
@@ -178,7 +182,7 @@ public class LotteryOptimizationService : ILotteryOptimizationService
 
             // 7. Gap epsilon
             lotteryConfig = OptimizeDoubleParameter(
-                lotteryConfig, history, request,
+                lotteryConfig, evaluator, request,
                 x => x.GapEpsilon,
                 (x, value) => x.GapEpsilon = value,
                 0.000001, 1,
@@ -193,7 +197,7 @@ public class LotteryOptimizationService : ILotteryOptimizationService
             int maximumBins = GetMaximumBins(lotteryConfig);
 
             lotteryConfig = OptimizeIntegerParameter(
-                lotteryConfig, history, request,
+                lotteryConfig, evaluator, request,
                 x => x.MinBins,
                 (x, value) => x.MinBins = value,
                 _ => 1,
@@ -208,7 +212,7 @@ public class LotteryOptimizationService : ILotteryOptimizationService
 
             // 9. Max bins
             lotteryConfig = OptimizeIntegerParameter(
-                lotteryConfig, history, request,
+                lotteryConfig, evaluator, request,
                 x => x.MaxBins,
                 (x, value) => x.MaxBins = value,
                 _ => 1,
@@ -223,7 +227,7 @@ public class LotteryOptimizationService : ILotteryOptimizationService
 
             // 10. Max parity
             lotteryConfig = OptimizeIntegerParameter(
-                lotteryConfig, history, request,
+                lotteryConfig, evaluator, request,
                 x => x.MaxParity,
                 (x, value) => x.MaxParity = value,
                 _ => 0,
@@ -237,7 +241,7 @@ public class LotteryOptimizationService : ILotteryOptimizationService
 
             // 11. Min repetition
             lotteryConfig = OptimizeIntegerParameter(
-                lotteryConfig, history, request,
+                lotteryConfig, evaluator, request,
                 x => x.MinRepetition,
                 (x, value) => x.MinRepetition = value,
                 _ => 0,
@@ -252,7 +256,7 @@ public class LotteryOptimizationService : ILotteryOptimizationService
 
             // 12. Max repetition
             lotteryConfig = OptimizeIntegerParameter(
-                lotteryConfig, history, request,
+                lotteryConfig, evaluator, request,
                 x => x.MaxRepetition,
                 (x, value) => x.MaxRepetition = value,
                 _ => 0,
@@ -267,7 +271,7 @@ public class LotteryOptimizationService : ILotteryOptimizationService
 
             // 13. Min sum
             lotteryConfig = OptimizeIntegerParameter(
-                lotteryConfig, history, request,
+                lotteryConfig, evaluator, request,
                 x => x.MinSum,
                 (x, value) => x.MinSum = value,
                 GetMinimumSum,
@@ -282,7 +286,7 @@ public class LotteryOptimizationService : ILotteryOptimizationService
 
             // 14. Max sum
             lotteryConfig = OptimizeIntegerParameter(
-                lotteryConfig, history, request,
+                lotteryConfig, evaluator, request,
                 x => x.MaxSum,
                 (x, value) => x.MaxSum = value,
                 GetMinimumSum,
@@ -350,7 +354,7 @@ public class LotteryOptimizationService : ILotteryOptimizationService
     /// </summary>
     private static LotteryConfig OptimizeIntegerParameter(
         LotteryConfig config,
-        IReadOnlyList<LotteryHistory> history,
+        LotteryOptimizationEvaluator evaluator,
         LotteryOptimizationRequest request,
         Func<LotteryConfig, int> getter,
         Action<LotteryConfig, int> setter,
@@ -412,11 +416,7 @@ public class LotteryOptimizationService : ILotteryOptimizationService
                         continue;
 
                     double candidateScore =
-                        LotteryOptimizationHelper.Evaluate(
-                            candidateConfig,
-                            history,
-                            request.GamesPerDraw,
-                            request.RandomSeed);
+                        evaluator.Evaluate(candidateConfig);
 
                     if (candidateScore >
                         bestScore + request.MinimumImprovement)
@@ -444,7 +444,7 @@ public class LotteryOptimizationService : ILotteryOptimizationService
     /// </summary>
     private static LotteryConfig OptimizeDoubleParameter(
         LotteryConfig config,
-        IReadOnlyList<LotteryHistory> history,
+        LotteryOptimizationEvaluator evaluator,
         LotteryOptimizationRequest request,
         Func<LotteryConfig, double> getter,
         Action<LotteryConfig, double> setter,
@@ -496,11 +496,7 @@ public class LotteryOptimizationService : ILotteryOptimizationService
                     setter(candidateConfig, candidate);
 
                     double candidateScore =
-                        LotteryOptimizationHelper.Evaluate(
-                            candidateConfig,
-                            history,
-                            request.GamesPerDraw,
-                            request.RandomSeed);
+                        evaluator.Evaluate(candidateConfig);
 
                     if (candidateScore >
                         bestScore + request.MinimumImprovement)

@@ -12,7 +12,7 @@ namespace BrazilianLotteryPlatform.Domain.Helpers;
 /// </summary>
 public static class LotteryFrequencyHelper
 {
-    private const int EntropyBins = 3;
+    internal const int EntropyBins = 3;
 
     /// <summary>
     /// Calculates frequency metrics and statistical indicators for each possible number.
@@ -194,7 +194,7 @@ public static class LotteryFrequencyHelper
     /// <param name="numbers">The numbers in the draw.</param>
     /// <param name="midpoint">The midpoint of the lottery number range.</param>
     /// <returns>True when the draw has a high-side predominance.</returns>
-    private static bool IsHighSide(IEnumerable<int> numbers, double midpoint)
+    internal static bool IsHighSide(IEnumerable<int> numbers, double midpoint)
     {
         int highCount = numbers.Count(number => number > midpoint);
         int lowCount = numbers.Count(number => number <= midpoint);
@@ -210,7 +210,7 @@ public static class LotteryFrequencyHelper
     /// <param name="maxValue">The maximum possible lottery number.</param>
     /// <param name="bins">The number of equal-width entropy bins.</param>
     /// <returns>The entropy state: 0 for low, 1 for medium, or 2 for high entropy.</returns>
-    private static int ComputeEntropyState(
+    internal static int ComputeEntropyState(
         IEnumerable<int> numbers,
         int minValue,
         int maxValue,
