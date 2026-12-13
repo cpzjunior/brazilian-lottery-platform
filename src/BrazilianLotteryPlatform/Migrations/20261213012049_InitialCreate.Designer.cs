@@ -10,7 +10,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace BrazilianLotteryPlatform.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20261213005751_InitialCreate")]
+    [Migration("20261213012049_InitialCreate")]
     partial class InitialCreate
     {
         /// <inheritdoc />
