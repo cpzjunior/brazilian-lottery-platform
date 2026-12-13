@@ -10,14 +10,14 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace BrazilianLotteryPlatform.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20261201165123_InitialCreate")]
+    [Migration("20261213005751_InitialCreate")]
     partial class InitialCreate
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
-            modelBuilder.HasAnnotation("ProductVersion", "10.0.15");
+            modelBuilder.HasAnnotation("ProductVersion", "10.0.16");
 
             modelBuilder.Entity("BrazilianLotteryPlatform.Domain.Entities.LotteryConfig", b =>
                 {
@@ -99,7 +99,7 @@ namespace BrazilianLotteryPlatform.Migrations
                             Delta = 1.0,
                             Gamma = 1.8,
                             GapEpsilon = 1.25,
-                            Lambda = 0.65000000000000002,
+                            Lambda = 0.45000000000000001,
                             MaxBins = 5,
                             MaxNumbersPerGame = 20,
                             MaxParity = 9,
@@ -108,11 +108,11 @@ namespace BrazilianLotteryPlatform.Migrations
                             MaxValue = 25,
                             MinBins = 5,
                             MinNumbersPerGame = 15,
-                            MinRepetition = 8,
+                            MinRepetition = 6,
                             MinSum = 170,
                             MinValue = 1,
                             Name = "Loto Facil",
-                            RecentWindowSize = 300
+                            RecentWindowSize = 400
                         },
                         new
                         {
@@ -123,7 +123,7 @@ namespace BrazilianLotteryPlatform.Migrations
                             Delta = 1.0,
                             Gamma = 1.25,
                             GapEpsilon = 1.2,
-                            Lambda = 0.75,
+                            Lambda = 0.55000000000000004,
                             MaxBins = 5,
                             MaxNumbersPerGame = 20,
                             MaxParity = 4,
@@ -136,7 +136,7 @@ namespace BrazilianLotteryPlatform.Migrations
                             MinSum = 130,
                             MinValue = 1,
                             Name = "Mega-Sena",
-                            RecentWindowSize = 300
+                            RecentWindowSize = 270
                         });
                 });
 
