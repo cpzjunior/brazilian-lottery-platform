@@ -79,7 +79,7 @@ namespace BrazilianLotteryPlatform.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
-                    b.Property<int>("RecentWindowSize")
+                    b.Property<int>("RecentHalfLife")
                         .HasColumnType("INTEGER");
 
                     b.HasKey("Id");
@@ -109,7 +109,7 @@ namespace BrazilianLotteryPlatform.Migrations
                             MinSum = 170,
                             MinValue = 1,
                             Name = "Loto Facil",
-                            RecentWindowSize = 400
+                            RecentHalfLife = 140
                         },
                         new
                         {
@@ -133,7 +133,7 @@ namespace BrazilianLotteryPlatform.Migrations
                             MinSum = 130,
                             MinValue = 1,
                             Name = "Mega-Sena",
-                            RecentWindowSize = 270
+                            RecentHalfLife = 300
                         });
                 });
 

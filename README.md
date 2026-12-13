@@ -91,7 +91,7 @@ Retrieves all lottery configurations.
     "maxRepetition": 6,
     "minSum": 100,
     "maxSum": 300,
-    "recentWindowSize": 100,
+    "recentHalfLife": 100,
     "lambda": 0.5,
     "alpha": 1.0,
     "beta": 1.0,
@@ -325,9 +325,13 @@ Calculates the distribution and generates the corresponding games.
 
 ### Configuration Optimization
 
-The optimization endpoint iteratively adjusts the parameters of a lottery configuration based on draw history, using temporal validation to evaluate the results.
+The optimization endpoint iteratively adjusts the parameters of a lottery configuration based on draw history, using temporal validation to evaluate the results: each draw is predicted only from the draws before it.
+
+The most recent `validationDraws` draws are held out of the tuning. Parameters are tuned on the older draws, and the optimized configuration is kept only if it also does better than the starting one on the held-out draws, which it never saw. Otherwise the starting configuration is restored. A gain only on the tuning draws is most likely fitted noise.
 
 Optimization starts with the values currently stored in the configuration and persists the results at the end of each iteration, allowing an interrupted execution to resume from the last saved parameters.
+
+The local frequency weighs every draw, with weights that halve every `recentHalfLife` draws back in time, so no fixed window has to be chosen and the weights adapt gradually if the draw pattern changes.
 
 #### `POST /api/lottery/optimization/{lotteryConfigId}`
 
@@ -338,14 +342,28 @@ Optimization starts with the values currently stored in the configuration and pe
   "maxIterations": 20,
   "minimumImprovement": 0.01,
   "gamesPerDraw": 1,
-  "randomSeed": 12345
+  "randomSeed": 12345,
+  "validationDraws": 300
 }
 ```
 
-All fields have default values on the server and can be omitted.
+All fields have default values on the server and can be omitted. `validationDraws` set to `0` disables the validation and tunes on every draw.
 
-- **Response `200 OK`:** updated `LotteryConfig` object with the parameters calculated by the optimization process.
-- **Errors:** `404 Not Found` for a non-existent configuration, `422 Unprocessable Content` for insufficient history, and `500` for internal failures.
+- **Response `200 OK`:** the stored configuration and the scores, in average hits per generated game, of the starting and optimized parameters:
+
+```json
+{
+  "config": { "id": "mega-sena", "recentHalfLife": 300, "lambda": 0.55, "...": "..." },
+  "accepted": true,
+  "tuningDraws": 2790,
+  "validationDraws": 300,
+  "startingTuningScore": 0.612,
+  "optimizedTuningScore": 0.641,
+  "startingValidationScore": 0.598,
+  "optimizedValidationScore": 0.607
+}
+```
+- **Errors:** `404 Not Found` for a non-existent configuration, `422 Unprocessable Content` for insufficient history (at least two draws must remain for tuning), and `500` for internal failures.
 
 Optimization is experimental and does not represent a prediction of future results or guarantee an increased probability of winning. In fair draws, all combinations have the same probability.
 

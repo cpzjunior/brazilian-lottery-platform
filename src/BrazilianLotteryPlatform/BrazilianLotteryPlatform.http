@@ -47,7 +47,7 @@ Content-Type: application/json
   "maxRepetition": 6,
   "minSum": 100,
   "maxSum": 300,
-  "recentWindowSize": 100,
+  "recentHalfLife": 100,
   "lambda": 0.5,
   "alpha": 1.0,
   "beta": 1.0,
@@ -82,7 +82,7 @@ Content-Type: application/json
   "maxRepetition": 6,
   "minSum": 100,
   "maxSum": 300,
-  "recentWindowSize": 100,
+  "recentHalfLife": 100,
   "lambda": 0.5,
   "alpha": 1.0,
   "beta": 1.0,
@@ -332,7 +332,8 @@ Content-Type: application/json
   "maxIterations": 20,
   "minimumImprovement": 0.1,
   "gamesPerDraw": 1,
-  "randomSeed": 123456
+  "randomSeed": 123456,
+  "validationDraws": 300
 }
 
 

@@ -1,8 +1,8 @@
 ﻿
 using BrazilianLotteryPlatform.Application.Common.Results;
 using BrazilianLotteryPlatform.Application.Contracts.Request;
+using BrazilianLotteryPlatform.Application.Contracts.Responses;
 using BrazilianLotteryPlatform.Application.Interfaces.Services;
-using BrazilianLotteryPlatform.Domain.Entities;
 using ModelContextProtocol.Server;
 using System;
 using System.ComponentModel;
@@ -36,8 +36,8 @@ public sealed class LotteryOptimizationTools
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The optimization result.</returns>
     [McpServerTool(Name = "optimize_lottery_configuration")]
-    [Description("Optimizes the parameters of a lottery configuration using historical draw data.")]
-    public Task<Result<LotteryConfig>> Optimize(
+    [Description("Optimizes the parameters of a lottery configuration using historical draw data. Tunes on older draws and keeps the result only if it also does better on the most recent draws, which are held out.")]
+    public Task<Result<LotteryOptimizationResponse>> Optimize(
         string lotteryConfigId,
         LotteryOptimizationRequest request,
         CancellationToken cancellationToken = default)

@@ -18,11 +18,12 @@ public class LotteryEvaluationCacheTests
     [InlineData(57, 10)]
     [InlineData(150, 300)]
     [InlineData(300, 0)]
+    [InlineData(300, -1)]
     [InlineData(300, 5000)]
-    public void GetFrequencies_MatchesFrequencyHelper(int count, int recentWindowSize)
+    public void GetFrequencies_MatchesFrequencyHelper(int count, int recentHalfLife)
     {
         LotteryConfig config = LotteryFilterHelperTests.CreateMegaSenaConfig();
-        config.RecentWindowSize = recentWindowSize;
+        config.RecentHalfLife = recentHalfLife;
         List<LotteryHistory> history = CreateRandomHistory(config, 300, drawSize: 6, seed: 3);
 
         LotteryEvaluationCache cache = new(config, Shuffle(history, seed: 4));
@@ -31,7 +32,7 @@ public class LotteryEvaluationCacheTests
             config,
             history.Take(count));
 
-        IReadOnlyList<FrequencyData> actual = cache.GetFrequencies(count, recentWindowSize);
+        IReadOnlyList<FrequencyData> actual = cache.GetFrequencies(count, recentHalfLife);
 
         Assert.Equal(expected, actual);
     }
@@ -53,10 +54,10 @@ public class LotteryEvaluationCacheTests
     [Theory]
     [InlineData(6, 3)]
     [InlineData(6, 1)]
-    public void Evaluate_WithCache_MatchesHistoricalSimulation(int gamesPerDraw, int recentWindowSize)
+    public void Evaluate_WithCache_MatchesHistoricalSimulation(int gamesPerDraw, int recentHalfLife)
     {
         LotteryConfig config = LotteryFilterHelperTests.CreateMegaSenaConfig();
-        config.RecentWindowSize = recentWindowSize;
+        config.RecentHalfLife = recentHalfLife;
         List<LotteryHistory> history = CreateRandomHistory(config, 60, drawSize: 6, seed: 7);
 
         double expected = EvaluateWithoutCache(config, history, gamesPerDraw, randomSeed: 42);
@@ -71,6 +72,59 @@ public class LotteryEvaluationCacheTests
         Assert.True(expected > 0);
         Assert.Equal(expected, fromHistory);
         Assert.Equal(expected, fromCache);
+    }
+
+    [Fact]
+    public void GetFrequencies_ForSeveralHalfLives_KeepsEachOneSeparate()
+    {
+        LotteryConfig config = LotteryFilterHelperTests.CreateMegaSenaConfig();
+        List<LotteryHistory> history = CreateRandomHistory(config, 50, drawSize: 6, seed: 10);
+        LotteryEvaluationCache cache = new(config, history);
+
+        foreach (int halfLife in new[] { 5, 40, 5 })
+        {
+            config.RecentHalfLife = halfLife;
+
+            Assert.Equal(
+                LotteryFrequencyHelper.CalculateFrequencies(config, history),
+                cache.GetFrequencies(history.Count, halfLife));
+        }
+    }
+
+    [Fact]
+    public void Evaluate_OnRanges_AddsUpToWholeHistory()
+    {
+        LotteryConfig config = LotteryFilterHelperTests.CreateMegaSenaConfig();
+        List<LotteryHistory> history = CreateRandomHistory(config, 40, drawSize: 6, seed: 11);
+        LotteryEvaluationCache cache = new(config, history);
+        const int split = 25;
+
+        double whole = LotteryOptimizationHelper.Evaluate(config, cache, 3, 42);
+        double older = LotteryOptimizationHelper.Evaluate(config, cache, 3, 42, 1, split);
+        double recent = LotteryOptimizationHelper.Evaluate(config, cache, 3, 42, split, history.Count);
+
+        // The whole history is the games-weighted mean of its two ranges.
+        Assert.Equal(whole, LotteryOptimizationHelper.Evaluate(config, cache, 3, 42, 1, history.Count));
+        Assert.InRange(whole, System.Math.Min(older, recent), System.Math.Max(older, recent));
+        Assert.NotEqual(older, recent);
+        Assert.Equal(0, LotteryOptimizationHelper.Evaluate(config, cache, 3, 42, split, split));
+    }
+
+    [Fact]
+    public void OptimizationEvaluator_OnRange_CountsOnlyItsTargets()
+    {
+        LotteryConfig config = LotteryFilterHelperTests.CreateMegaSenaConfig();
+        List<LotteryHistory> history = CreateRandomHistory(config, 30, drawSize: 6, seed: 12);
+        LotteryEvaluationCache cache = new(config, history);
+
+        LotteryOptimizationEvaluator tuning = new(cache, 2, 42, 1, 20);
+        LotteryOptimizationEvaluator validation = new(cache, 2, 42, 20, history.Count);
+
+        Assert.Equal(19, tuning.TargetCount);
+        Assert.Equal(10, validation.TargetCount);
+        Assert.Equal(
+            LotteryOptimizationHelper.Evaluate(config, cache, 2, 42, 20, history.Count),
+            validation.Evaluate(config));
     }
 
     [Fact]

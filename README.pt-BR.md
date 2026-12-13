@@ -91,7 +91,7 @@ Recupera todas as configurações de loteria.
     "maxRepetition": 6,
     "minSum": 100,
     "maxSum": 300,
-    "recentWindowSize": 100,
+    "recentHalfLife": 100,
     "lambda": 0.5,
     "alpha": 1.0,
     "beta": 1.0,
@@ -325,9 +325,13 @@ Calcula a distribuição e gera os jogos correspondentes.
 
 ### Otimização de Configuração
 
-O endpoint de otimização ajusta iterativamente os parâmetros de uma configuração de loteria com base no histórico de sorteios, utilizando validação temporal para avaliar os resultados.
+O endpoint de otimização ajusta iterativamente os parâmetros de uma configuração de loteria com base no histórico de sorteios, utilizando validação temporal para avaliar os resultados: cada sorteio é previsto apenas a partir dos sorteios anteriores a ele.
+
+Os `validationDraws` sorteios mais recentes ficam fora do ajuste. Os parâmetros são ajustados nos sorteios mais antigos, e a configuração otimizada só é mantida se também superar a configuração inicial nos sorteios reservados, que ela nunca viu. Caso contrário, a configuração inicial é restaurada. Um ganho apenas nos sorteios de ajuste é, muito provavelmente, ruído.
 
 A otimização parte dos valores atualmente armazenados na configuração e persiste os resultados ao final de cada iteração, permitindo que uma execução interrompida possa ser retomada a partir dos últimos parâmetros salvos.
+
+A frequência local considera todos os sorteios, com pesos que caem pela metade a cada `recentHalfLife` sorteios no passado. Assim, nenhuma janela fixa precisa ser escolhida, e os pesos se adaptam gradualmente se o padrão dos sorteios mudar.
 
 #### `POST /api/lottery/optimization/{lotteryConfigId}`
 
@@ -338,14 +342,28 @@ A otimização parte dos valores atualmente armazenados na configuração e pers
   "maxIterations": 20,
   "minimumImprovement": 0.01,
   "gamesPerDraw": 1,
-  "randomSeed": 12345
+  "randomSeed": 12345,
+  "validationDraws": 300
 }
 ```
 
-Todos os campos possuem valores padrão no servidor e podem ser omitidos.
+Todos os campos possuem valores padrão no servidor e podem ser omitidos. `validationDraws` igual a `0` desativa a validação e ajusta em todos os sorteios.
 
-- **Response `200 OK`:** objeto `LotteryConfig` atualizado com os parâmetros calculados pela otimização.
-- **Erros:** `404 Not Found` para configuração inexistente, `422 Unprocessable Content` para histórico insuficiente e `500` para falhas internas.
+- **Response `200 OK`:** a configuração armazenada e as pontuações, em acertos médios por jogo gerado, dos parâmetros iniciais e otimizados:
+
+```json
+{
+  "config": { "id": "mega-sena", "recentHalfLife": 300, "lambda": 0.55, "...": "..." },
+  "accepted": true,
+  "tuningDraws": 2790,
+  "validationDraws": 300,
+  "startingTuningScore": 0.612,
+  "optimizedTuningScore": 0.641,
+  "startingValidationScore": 0.598,
+  "optimizedValidationScore": 0.607
+}
+```
+- **Erros:** `404 Not Found` para configuração inexistente, `422 Unprocessable Content` para histórico insuficiente (ao menos dois sorteios precisam restar para o ajuste) e `500` para falhas internas.
 
 A otimização é experimental e não representa uma previsão dos resultados futuros nem garante aumento da probabilidade de acerto. Em sorteios justos, todas as combinações possuem a mesma probabilidade.
 

@@ -37,9 +37,11 @@ public static class LotteryFrequencyHelper
         if (rangeSize <= 0)
             return [];
 
-        List<LotteryHistory> recentHistory = completeHistory
-            .Take(config.RecentWindowSize)
-            .ToList();
+        double[] localFrequencies = CalculateLocalFrequencies(
+            completeHistory,
+            config.MinValue,
+            rangeSize,
+            config.RecentHalfLife);
 
         Dictionary<int, int> globalCounts = [];
         Dictionary<int, int> firstAppearance = [];
@@ -51,14 +53,6 @@ public static class LotteryFrequencyHelper
                 globalCounts[number] = globalCounts.GetValueOrDefault(number) + 1;
                 firstAppearance.TryAdd(number, index);
             }
-        }
-
-        Dictionary<int, int> localCounts = [];
-
-        foreach (LotteryHistory draw in recentHistory)
-        {
-            foreach (int number in draw.Numbers)
-                localCounts[number] = localCounts.GetValueOrDefault(number) + 1;
         }
 
         double mid = (config.MinValue + config.MaxValue) / 2.0;
@@ -144,15 +138,12 @@ public static class LotteryFrequencyHelper
         for (int number = config.MinValue; number <= config.MaxValue; number++)
         {
             int globalCount = globalCounts.GetValueOrDefault(number);
-            int localCount = localCounts.GetValueOrDefault(number);
 
             double globalFrequency = totalDraws > 0
                 ? (double)globalCount / totalDraws
                 : 0;
 
-            double localFrequency = recentHistory.Count > 0
-                ? (double)localCount / recentHistory.Count
-                : 0;
+            double localFrequency = localFrequencies[number - config.MinValue];
 
             int currentGap = firstAppearance.GetValueOrDefault(number, totalDraws);
 
@@ -186,6 +177,89 @@ public static class LotteryFrequencyHelper
         }
 
         return result;
+    }
+
+    /// <summary>
+    /// Gets the factor by which a draw's weight shrinks at each newer draw.
+    /// </summary>
+    /// <param name="halfLife">The number of draws after which a weight is halved.</param>
+    /// <returns>The decay factor, or zero when the half-life disables the local frequency.</returns>
+    internal static double GetDecayFactor(int halfLife)
+    {
+        return halfLife > 0
+            ? Math.Pow(0.5, 1.0 / halfLife)
+            : 0;
+    }
+
+    /// <summary>
+    /// Applies one draw to the running exponentially weighted counts.
+    /// </summary>
+    /// <remarks>
+    /// Shared with <see cref="Application.Helpers.LotteryEvaluationCache"/> so both produce
+    /// bit-identical values: older weights shrink first, then the draw adds one to its numbers.
+    /// </remarks>
+    /// <param name="weightedCounts">The weighted count of each number, indexed by offset from the minimum value.</param>
+    /// <param name="numbers">The numbers of the draw being added.</param>
+    /// <param name="minValue">The minimum lottery number.</param>
+    /// <param name="decay">The decay factor from <see cref="GetDecayFactor"/>.</param>
+    /// <param name="weightSum">The running sum of all draw weights, updated in place.</param>
+    internal static void AddWeightedDraw(
+        double[] weightedCounts,
+        IEnumerable<int> numbers,
+        int minValue,
+        double decay,
+        ref double weightSum)
+    {
+        for (int offset = 0; offset < weightedCounts.Length; offset++)
+            weightedCounts[offset] *= decay;
+
+        foreach (int number in numbers)
+        {
+            int offset = number - minValue;
+
+            if (offset >= 0 && offset < weightedCounts.Length)
+                weightedCounts[offset] += 1;
+        }
+
+        weightSum = weightSum * decay + 1;
+    }
+
+    /// <summary>
+    /// Calculates the recency-weighted frequency of each number.
+    /// </summary>
+    /// <param name="historyMostRecentFirst">The draws, ordered from the most recent to the oldest.</param>
+    /// <param name="minValue">The minimum lottery number.</param>
+    /// <param name="rangeSize">The number of possible lottery numbers.</param>
+    /// <param name="halfLife">The number of draws after which a weight is halved.</param>
+    /// <returns>The weighted frequency of each number, indexed by offset from the minimum value.</returns>
+    private static double[] CalculateLocalFrequencies(
+        IReadOnlyList<LotteryHistory> historyMostRecentFirst,
+        int minValue,
+        int rangeSize,
+        int halfLife)
+    {
+        double[] weightedCounts = new double[rangeSize];
+
+        if (halfLife <= 0 || historyMostRecentFirst.Count == 0)
+            return weightedCounts;
+
+        double decay = GetDecayFactor(halfLife);
+        double weightSum = 0;
+
+        for (int index = historyMostRecentFirst.Count - 1; index >= 0; index--)
+        {
+            AddWeightedDraw(
+                weightedCounts,
+                historyMostRecentFirst[index].Numbers,
+                minValue,
+                decay,
+                ref weightSum);
+        }
+
+        for (int offset = 0; offset < rangeSize; offset++)
+            weightedCounts[offset] /= weightSum;
+
+        return weightedCounts;
     }
 
     /// <summary>

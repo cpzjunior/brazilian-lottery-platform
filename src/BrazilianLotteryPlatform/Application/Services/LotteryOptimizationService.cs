@@ -2,6 +2,7 @@
 using BrazilianLotteryPlatform.Application.Common.Errors.Enums;
 using BrazilianLotteryPlatform.Application.Common.Results;
 using BrazilianLotteryPlatform.Application.Contracts.Request;
+using BrazilianLotteryPlatform.Application.Contracts.Responses;
 using BrazilianLotteryPlatform.Application.Helpers;
 using BrazilianLotteryPlatform.Application.Interfaces.Providers;
 using BrazilianLotteryPlatform.Application.Interfaces.Repositories;
@@ -52,7 +53,7 @@ public class LotteryOptimizationService : ILotteryOptimizationService
     }
 
     /// <inheritdoc />
-    public async Task<Result<LotteryConfig>> Optimize(
+    public async Task<Result<LotteryOptimizationResponse>> Optimize(
         string lotteryConfigId,
         LotteryOptimizationRequest request,
         CancellationToken cancellationToken = default)
@@ -60,9 +61,10 @@ public class LotteryOptimizationService : ILotteryOptimizationService
         if (request is null ||
             request.MaxIterations <= 0 ||
             request.GamesPerDraw <= 0 ||
-            request.MinimumImprovement < 0)
+            request.MinimumImprovement < 0 ||
+            request.ValidationDraws < 0)
         {
-            return Result<LotteryConfig>.Failure(
+            return Result<LotteryOptimizationResponse>.Failure(
                 _errorInfoResolver.Resolve(ErrorCode.BadRequest.ToString()));
         }
 
@@ -73,28 +75,45 @@ public class LotteryOptimizationService : ILotteryOptimizationService
 
         if (lotteryConfig is null)
         {
-            return Result<LotteryConfig>.Failure(
+            return Result<LotteryOptimizationResponse>.Failure(
                 _errorInfoResolver.Resolve(ErrorCode.NotFound.ToString()));
         }
 
         IReadOnlyList<LotteryHistory> history =
             await GetHistory(lotteryConfig, cancellationToken);
 
-        if (history.Count < 2)
+        // The most recent draws are held out: tuning predicts only the draws before them,
+        // so at least one draw must remain to be predicted, after the first one.
+        int tuningEnd = history.Count - request.ValidationDraws;
+
+        if (history.Count < 2 || tuningEnd < 2)
         {
-            return Result<LotteryConfig>.Failure(
+            return Result<LotteryOptimizationResponse>.Failure(
                 _errorInfoResolver.Resolve(ErrorCode.UnprocessableContent.ToString()));
         }
 
         // Built once per run: the frequency statistics of every history prefix
         // and the scores of configurations already evaluated stay in memory.
+        LotteryEvaluationCache cache = new(lotteryConfig, history);
+
         LotteryOptimizationEvaluator evaluator = new(
-            lotteryConfig,
-            history,
+            cache,
             request.GamesPerDraw,
-            request.RandomSeed);
+            request.RandomSeed,
+            firstTargetIndex: 1,
+            endTargetIndex: tuningEnd);
+
+        LotteryOptimizationEvaluator validationEvaluator = new(
+            cache,
+            request.GamesPerDraw,
+            request.RandomSeed,
+            firstTargetIndex: tuningEnd,
+            endTargetIndex: history.Count);
+
+        LotteryConfig startingConfig = Clone(lotteryConfig);
 
         double currentScore = evaluator.Evaluate(lotteryConfig);
+        double startingTuningScore = currentScore;
 
         for (int iteration = 0;
              iteration < request.MaxIterations;
@@ -104,11 +123,11 @@ public class LotteryOptimizationService : ILotteryOptimizationService
 
             double iterationStartScore = currentScore;
 
-            // 1. Recent window
+            // 1. Recent half-life
             lotteryConfig = OptimizeIntegerParameter(
                 lotteryConfig, evaluator, request,
-                x => x.RecentWindowSize,
-                (x, value) => x.RecentWindowSize = value,
+                x => x.RecentHalfLife,
+                (x, value) => x.RecentHalfLife = value,
                 _ => 1,
                 _ => history.Count,
                 [100, 30, 10],
@@ -132,12 +151,14 @@ public class LotteryOptimizationService : ILotteryOptimizationService
             await SaveCheckpoint(lotteryConfig, cancellationToken);
 
             // 3. Alpha
+            // Games are drawn with chances proportional to the scores, so only a high alpha
+            // concentrates them on the best-scored numbers instead of spreading them almost at random.
             lotteryConfig = OptimizeDoubleParameter(
                 lotteryConfig, evaluator, request,
                 x => x.Alpha,
                 (x, value) => x.Alpha = value,
-                0, 5,
-                [0.5, 0.1],
+                0, 30,
+                [5, 1, 0.5, 0.1],
                 currentScore,
                 out currentScore,
                 cancellationToken);
@@ -312,7 +333,40 @@ public class LotteryOptimizationService : ILotteryOptimizationService
                 break;
         }
 
-        return Result<LotteryConfig>.Success(lotteryConfig);
+        double optimizedTuningScore = currentScore;
+        double? startingValidationScore = null;
+        double? optimizedValidationScore = null;
+        bool accepted = true;
+
+        if (validationEvaluator.TargetCount > 0)
+        {
+            startingValidationScore = validationEvaluator.Evaluate(startingConfig);
+            optimizedValidationScore = validationEvaluator.Evaluate(lotteryConfig);
+
+            // A gain only on the tuning draws is most likely fitted noise: keep the
+            // optimized parameters only when they also do better on draws they never saw.
+            accepted = optimizedValidationScore > startingValidationScore;
+
+            if (!accepted)
+            {
+                lotteryConfig = startingConfig;
+
+                // Checkpoints already stored the tuned values: put the starting ones back.
+                await SaveCheckpoint(lotteryConfig, cancellationToken);
+            }
+        }
+
+        return Result<LotteryOptimizationResponse>.Success(new LotteryOptimizationResponse
+        {
+            Config = lotteryConfig,
+            Accepted = accepted,
+            TuningDraws = evaluator.TargetCount,
+            ValidationDraws = validationEvaluator.TargetCount,
+            StartingTuningScore = startingTuningScore,
+            OptimizedTuningScore = optimizedTuningScore,
+            StartingValidationScore = startingValidationScore,
+            OptimizedValidationScore = optimizedValidationScore
+        });
     }
 
     private async Task<IReadOnlyList<LotteryHistory>> GetHistory(
@@ -583,7 +637,7 @@ public class LotteryOptimizationService : ILotteryOptimizationService
             MaxRepetition = config.MaxRepetition,
             MinSum = config.MinSum,
             MaxSum = config.MaxSum,
-            RecentWindowSize = config.RecentWindowSize,
+            RecentHalfLife = config.RecentHalfLife,
             Lambda = config.Lambda,
             Alpha = config.Alpha,
             Beta = config.Beta,

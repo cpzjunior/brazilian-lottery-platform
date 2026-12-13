@@ -10,6 +10,10 @@ namespace BrazilianLotteryPlatform.Application.Helpers;
 /// evaluation cache and remembering the score of every configuration already evaluated.
 /// </summary>
 /// <remarks>
+/// It predicts only the draws in its target range. Two evaluators sharing one cache can therefore
+/// tune on older draws and validate on the most recent ones.
+/// </remarks>
+/// <remarks>
 /// Intended to live for a single optimization run on a fixed history. It is not thread-safe.
 /// </remarks>
 public sealed class LotteryOptimizationEvaluator
@@ -17,6 +21,8 @@ public sealed class LotteryOptimizationEvaluator
     private readonly LotteryEvaluationCache _cache;
     private readonly int _gamesPerDraw;
     private readonly int _randomSeed;
+    private readonly int _firstTargetIndex;
+    private readonly int _endTargetIndex;
     private readonly Dictionary<string, double> _scores = [];
 
     /// <summary>
@@ -31,11 +37,40 @@ public sealed class LotteryOptimizationEvaluator
         IEnumerable<LotteryHistory> history,
         int gamesPerDraw,
         int randomSeed)
+        : this(new LotteryEvaluationCache(config, history), gamesPerDraw, randomSeed)
     {
-        _cache = new LotteryEvaluationCache(config, history);
+    }
+
+    /// <summary>
+    /// Initializes a new instance of the LotteryOptimizationEvaluator class over an existing cache.
+    /// </summary>
+    /// <param name="cache">The evaluation cache built from the historical draws.</param>
+    /// <param name="gamesPerDraw">The number of games generated for each evaluated draw.</param>
+    /// <param name="randomSeed">The random seed used during simulations.</param>
+    /// <param name="firstTargetIndex">The chronological position of the first draw to predict.</param>
+    /// <param name="endTargetIndex">The chronological position after the last draw to predict; all draws when omitted.</param>
+    public LotteryOptimizationEvaluator(
+        LotteryEvaluationCache cache,
+        int gamesPerDraw,
+        int randomSeed,
+        int firstTargetIndex = 1,
+        int? endTargetIndex = null)
+    {
+        ArgumentNullException.ThrowIfNull(cache);
+
+        _cache = cache;
         _gamesPerDraw = gamesPerDraw;
         _randomSeed = randomSeed;
+        _firstTargetIndex = firstTargetIndex;
+        _endTargetIndex = endTargetIndex ?? cache.Count;
     }
+
+    /// <summary>
+    /// Gets the number of draws this evaluator predicts.
+    /// </summary>
+    public int TargetCount => Math.Max(
+        0,
+        Math.Min(_cache.Count, _endTargetIndex) - Math.Max(1, _firstTargetIndex));
 
     /// <summary>
     /// Gets how many evaluations were answered from memory.
@@ -68,7 +103,9 @@ public sealed class LotteryOptimizationEvaluator
             config,
             _cache,
             _gamesPerDraw,
-            _randomSeed);
+            _randomSeed,
+            _firstTargetIndex,
+            _endTargetIndex);
 
         _scores[key] = score;
         Evaluations++;
@@ -86,7 +123,7 @@ public sealed class LotteryOptimizationEvaluator
             $"{config.MinNumbersPerGame}|{config.MinValue}|{config.MaxValue}|" +
             $"{config.MinBins}|{config.MaxBins}|{config.MaxParity}|" +
             $"{config.MinRepetition}|{config.MaxRepetition}|{config.MinSum}|{config.MaxSum}|" +
-            $"{config.RecentWindowSize}|{config.Lambda:R}|{config.Alpha:R}|{config.Beta:R}|" +
+            $"{config.RecentHalfLife}|{config.Lambda:R}|{config.Alpha:R}|{config.Beta:R}|" +
             $"{config.Gamma:R}|{config.GapEpsilon:R}|{config.Delta:R}");
     }
 }

@@ -33,7 +33,7 @@ public sealed class LotteryOptimizationController : ControllerBase
     /// <param name="lotteryConfigId">The lottery configuration identifier.</param>
     /// <param name="request">The optimization settings.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>The optimized lottery configuration.</returns>
+    /// <returns>The stored configuration and its scores on the tuning and validation draws.</returns>
     [HttpPost("{lotteryConfigId}")]
     public async Task<IActionResult> Optimize(
         string lotteryConfigId,

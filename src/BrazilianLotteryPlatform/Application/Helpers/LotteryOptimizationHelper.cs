@@ -54,10 +54,40 @@ public static class LotteryOptimizationHelper
         int gamesPerDraw,
         int randomSeed)
     {
+        ArgumentNullException.ThrowIfNull(cache);
+
+        return Evaluate(config, cache, gamesPerDraw, randomSeed, 1, cache.Count);
+    }
+
+    /// <summary>
+    /// Evaluates a lottery configuration on a range of historical draws only.
+    /// </summary>
+    /// <remarks>
+    /// Each target draw is still predicted from every draw before it, so evaluating the most
+    /// recent draws measures how a configuration tuned on older draws performs on draws it never saw.
+    /// </remarks>
+    /// <param name="config">The lottery configuration to evaluate.</param>
+    /// <param name="cache">The evaluation cache built from the historical draws.</param>
+    /// <param name="gamesPerDraw">The number of games generated for each evaluated draw.</param>
+    /// <param name="randomSeed">The random seed used during simulations.</param>
+    /// <param name="firstTargetIndex">The chronological position of the first draw to predict; at least 1.</param>
+    /// <param name="endTargetIndex">The chronological position after the last draw to predict.</param>
+    /// <returns>The average number of hits per generated game.</returns>
+    public static double Evaluate(
+        LotteryConfig config,
+        LotteryEvaluationCache cache,
+        int gamesPerDraw,
+        int randomSeed,
+        int firstTargetIndex,
+        int endTargetIndex)
+    {
         ArgumentNullException.ThrowIfNull(config);
         ArgumentNullException.ThrowIfNull(cache);
 
-        if (cache.Count < 2 || gamesPerDraw <= 0)
+        firstTargetIndex = Math.Max(1, firstTargetIndex);
+        endTargetIndex = Math.Min(cache.Count, endTargetIndex);
+
+        if (firstTargetIndex >= endTargetIndex || gamesPerDraw <= 0)
             return 0;
 
         if (cache.MinValue != config.MinValue ||
@@ -71,14 +101,14 @@ public static class LotteryOptimizationHelper
         long totalHits = 0;
         int totalGames = 0;
 
-        for (int index = 1; index < cache.Count; index++)
+        for (int index = firstTargetIndex; index < endTargetIndex; index++)
         {
             LotteryHistory targetDraw = cache.GetDraw(index);
 
             IReadOnlyList<FrequencyData> frequencies =
                 cache.GetFrequencies(
                     index,
-                    config.RecentWindowSize);
+                    config.RecentHalfLife);
 
             IReadOnlyList<NumberScore> scores =
                 LotteryScoreHelper.CalculateScores(

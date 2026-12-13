@@ -82,9 +82,13 @@ public class LotteryConfig
     public int MaxSum { get; set; }
 
     /// <summary>
-    /// Gets or sets the number of recent draws considered in the analysis.
+    /// Gets or sets the half-life, in draws, of the exponential weights used for the local frequency.
     /// </summary>
-    public int RecentWindowSize { get; set; }
+    /// <remarks>
+    /// Every draw counts, but its weight halves every <see cref="RecentHalfLife"/> draws back in time,
+    /// so no fixed window has to be chosen. Zero or less disables the local frequency.
+    /// </remarks>
+    public int RecentHalfLife { get; set; }
 
     /// <summary>
     /// Gets or sets the local frequency weight.

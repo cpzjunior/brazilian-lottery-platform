@@ -341,7 +341,7 @@ public class LotteryNumberHelperTests
             MaxRepetition = 3,
             MinSum = 6,
             MaxSum = 15,
-            RecentWindowSize = 10
+            RecentHalfLife = 10
         };
     }
 

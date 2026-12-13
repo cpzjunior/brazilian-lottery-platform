@@ -16,7 +16,8 @@ public sealed record FrequencyData
     public double GlobalFrequency { get; init; }
 
     /// <summary>
-    /// Gets the normalized frequency within the recent history window.
+    /// Gets the frequency weighted by recency, with weights that halve every
+    /// <see cref="Entities.LotteryConfig.RecentHalfLife"/> draws back in time.
     /// </summary>
     public double LocalFrequency { get; init; }
 

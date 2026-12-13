@@ -29,4 +29,14 @@ public sealed record LotteryOptimizationRequest
     /// Gets the random seed used during historical simulations.
     /// </summary>
     public int RandomSeed { get; init; } = 12345;
+
+    /// <summary>
+    /// Gets the number of most recent draws held out of the tuning and used only to validate it.
+    /// </summary>
+    /// <remarks>
+    /// Parameters are tuned on the older draws. The optimized configuration is kept only when it
+    /// also beats the starting configuration on these held-out draws; otherwise the starting one is restored.
+    /// Zero disables the validation and tunes on every draw.
+    /// </remarks>
+    public int ValidationDraws { get; init; } = 300;
 }

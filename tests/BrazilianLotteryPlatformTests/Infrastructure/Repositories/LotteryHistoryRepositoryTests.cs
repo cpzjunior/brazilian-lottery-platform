@@ -180,7 +180,7 @@ public class LotteryHistoryRepositoryTests
             MaxRepetition = 1,
             MinSum = 100,
             MaxSum = 200,
-            RecentWindowSize = 100,
+            RecentHalfLife = 100,
             Lambda = 0.5,
             Alpha = 1.5,
             Beta = 1.2,

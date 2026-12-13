@@ -14,7 +14,8 @@ namespace BrazilianLotteryPlatform.Application.Helpers;
 /// Historical simulations score each draw using only the draws before it. Recomputing those
 /// statistics from scratch for every draw costs O(n²) per evaluation. Except for the local
 /// frequency, none of them depend on the tuned parameters, so they are computed once, incrementally.
-/// The local frequency of any recent window is obtained from cumulative counts.
+/// The local frequency depends on the half-life: it is computed incrementally the first time a
+/// half-life is requested and kept for later requests.
 /// The values are identical to those of <see cref="LotteryFrequencyHelper.CalculateFrequencies"/>.
 /// </remarks>
 public sealed class LotteryEvaluationCache
@@ -29,7 +30,7 @@ public sealed class LotteryEvaluationCache
     private readonly double[][] _averageGap;
     private readonly double[][] _conditionalProbability;
     private readonly double[][] _markovProbability;
-    private readonly int[][] _cumulativeCounts;
+    private readonly Dictionary<int, double[][]> _localFrequencies = [];
 
     /// <summary>
     /// Initializes a new instance of the LotteryEvaluationCache class.
@@ -64,7 +65,6 @@ public sealed class LotteryEvaluationCache
         _averageGap = new double[count + 1][];
         _conditionalProbability = new double[count + 1][];
         _markovProbability = new double[count + 1][];
-        _cumulativeCounts = new int[count + 1][];
 
         Build(config);
     }
@@ -111,32 +111,24 @@ public sealed class LotteryEvaluationCache
     /// Gets the frequency statistics computed from the first <paramref name="count"/> draws.
     /// </summary>
     /// <param name="count">The number of draws, counted from the oldest.</param>
-    /// <param name="recentWindowSize">The size of the recent window used for the local frequency.</param>
+    /// <param name="recentHalfLife">The half-life, in draws, of the weights used for the local frequency.</param>
     /// <returns>The statistics for each possible number, in ascending number order.</returns>
-    public IReadOnlyList<FrequencyData> GetFrequencies(int count, int recentWindowSize)
+    public IReadOnlyList<FrequencyData> GetFrequencies(int count, int recentHalfLife)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(count);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(count, Count);
 
-        int windowStart = Math.Max(0, count - Math.Max(0, recentWindowSize));
-        int recentCount = count - windowStart;
-
-        int[] countsAtEnd = _cumulativeCounts[count];
-        int[] countsAtStart = _cumulativeCounts[windowStart];
+        double[] localFrequency = GetLocalFrequencies(recentHalfLife)[count];
 
         List<FrequencyData> result = new(_rangeSize);
 
         for (int offset = 0; offset < _rangeSize; offset++)
         {
-            int localCount = countsAtEnd[offset] - countsAtStart[offset];
-
             result.Add(new FrequencyData
             {
                 Number = _minValue + offset,
                 GlobalFrequency = _globalFrequency[count][offset],
-                LocalFrequency = recentCount > 0
-                    ? (double)localCount / recentCount
-                    : 0,
+                LocalFrequency = localFrequency[offset],
                 CurrentGap = _currentGap[count][offset],
                 AverageGap = _averageGap[count][offset],
                 ConditionalProbability = _conditionalProbability[count][offset],
@@ -145,6 +137,52 @@ public sealed class LotteryEvaluationCache
         }
 
         return result;
+    }
+
+    /// <summary>
+    /// Gets the recency-weighted frequencies of every prefix for a half-life, computing them on first use.
+    /// </summary>
+    /// <remarks>
+    /// Mirrors <see cref="LotteryFrequencyHelper.CalculateFrequencies"/>, sharing its update step,
+    /// so the values are bit-identical.
+    /// </remarks>
+    private double[][] GetLocalFrequencies(int recentHalfLife)
+    {
+        int halfLife = Math.Max(0, recentHalfLife);
+
+        if (_localFrequencies.TryGetValue(halfLife, out double[][] cached))
+            return cached;
+
+        double[][] frequencies = new double[_ascending.Length + 1][];
+        double[] weightedCounts = new double[_rangeSize];
+        double decay = LotteryFrequencyHelper.GetDecayFactor(halfLife);
+        double weightSum = 0;
+
+        frequencies[0] = new double[_rangeSize];
+
+        for (int count = 1; count <= _ascending.Length; count++)
+        {
+            double[] values = new double[_rangeSize];
+
+            if (halfLife > 0)
+            {
+                LotteryFrequencyHelper.AddWeightedDraw(
+                    weightedCounts,
+                    _ascending[count - 1].Numbers,
+                    _minValue,
+                    decay,
+                    ref weightSum);
+
+                for (int offset = 0; offset < _rangeSize; offset++)
+                    values[offset] = weightedCounts[offset] / weightSum;
+            }
+
+            frequencies[count] = values;
+        }
+
+        _localFrequencies[halfLife] = frequencies;
+
+        return frequencies;
     }
 
     /// <summary>
@@ -227,8 +265,6 @@ public sealed class LotteryEvaluationCache
                     }
                 }
             }
-
-            _cumulativeCounts[count] = (int[])counts.Clone();
 
             int highTotal = afterHighToLow + afterHighToHigh;
             int lowTotal = afterLowToHigh + afterLowToLow;

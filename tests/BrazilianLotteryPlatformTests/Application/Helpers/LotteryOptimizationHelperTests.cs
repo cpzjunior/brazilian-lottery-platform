@@ -141,7 +141,7 @@ public class LotteryOptimizationHelperTests
             MaxRepetition = 3,
             MinSum = 6,
             MaxSum = 15,
-            RecentWindowSize = 10,
+            RecentHalfLife = 10,
             Lambda = 0.5,
             Alpha = 1.2,
             Beta = 1,

@@ -31,7 +31,7 @@ public static class LotteryConfigSeed
                 MaxRepetition = 10,
                 MinSum = 170,
                 MaxSum = 220,
-                RecentWindowSize = 400,
+                RecentHalfLife = 140,
                 Lambda = 0.45,
                 Alpha = 1.5,
                 Beta = 0.9,
@@ -57,13 +57,16 @@ public static class LotteryConfigSeed
                 MaxRepetition = 1,
                 MinSum = 130,
                 MaxSum = 236,
-                RecentWindowSize = 270,
-                Lambda = 0.55,
-                Alpha = 1.5,
-                Beta = 1.4,
-                Gamma = 1.25,
+                // Recency-weighted frequency only, concentrated on the hottest numbers:
+                // the only setting that held up on draws held out of the tuning.
+                // Beta, Gamma and Delta at zero turn off the gap, conditional and Markov factors.
+                RecentHalfLife = 300,
+                Lambda = 1,
+                Alpha = 20,
+                Beta = 0,
+                Gamma = 0,
                 GapEpsilon = 1.2,
-                Delta = 1,
+                Delta = 0,
             });
     }
 }
