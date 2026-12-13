@@ -114,13 +114,13 @@ namespace BrazilianLotteryPlatform.Migrations
                         new
                         {
                             Id = "mega-sena",
-                            Alpha = 1.5,
+                            Alpha = 20.0,
                             BasePrice = 6.00m,
-                            Beta = 1.3999999999999999,
-                            Delta = 1.0,
-                            Gamma = 1.25,
+                            Beta = 0.0,
+                            Delta = 0.0,
+                            Gamma = 0.0,
                             GapEpsilon = 1.2,
-                            Lambda = 0.55000000000000004,
+                            Lambda = 1.0,
                             MaxBins = 5,
                             MaxNumbersPerGame = 20,
                             MaxParity = 4,

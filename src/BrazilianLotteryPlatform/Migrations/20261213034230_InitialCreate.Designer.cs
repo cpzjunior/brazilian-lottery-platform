@@ -10,7 +10,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace BrazilianLotteryPlatform.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20261213012049_InitialCreate")]
+    [Migration("20261213034230_InitialCreate")]
     partial class InitialCreate
     {
         /// <inheritdoc />
@@ -82,7 +82,7 @@ namespace BrazilianLotteryPlatform.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
-                    b.Property<int>("RecentWindowSize")
+                    b.Property<int>("RecentHalfLife")
                         .HasColumnType("INTEGER");
 
                     b.HasKey("Id");
@@ -112,18 +112,18 @@ namespace BrazilianLotteryPlatform.Migrations
                             MinSum = 170,
                             MinValue = 1,
                             Name = "Loto Facil",
-                            RecentWindowSize = 400
+                            RecentHalfLife = 140
                         },
                         new
                         {
                             Id = "mega-sena",
-                            Alpha = 1.5,
+                            Alpha = 20.0,
                             BasePrice = 6.00m,
-                            Beta = 1.3999999999999999,
-                            Delta = 1.0,
-                            Gamma = 1.25,
+                            Beta = 0.0,
+                            Delta = 0.0,
+                            Gamma = 0.0,
                             GapEpsilon = 1.2,
-                            Lambda = 0.55000000000000004,
+                            Lambda = 1.0,
                             MaxBins = 5,
                             MaxNumbersPerGame = 20,
                             MaxParity = 4,
@@ -136,7 +136,7 @@ namespace BrazilianLotteryPlatform.Migrations
                             MinSum = 130,
                             MinValue = 1,
                             Name = "Mega-Sena",
-                            RecentWindowSize = 270
+                            RecentHalfLife = 300
                         });
                 });
 

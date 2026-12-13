@@ -30,7 +30,7 @@ namespace BrazilianLotteryPlatform.Migrations
                     MaxRepetition = table.Column<int>(type: "INTEGER", nullable: false),
                     MinSum = table.Column<int>(type: "INTEGER", nullable: false),
                     MaxSum = table.Column<int>(type: "INTEGER", nullable: false),
-                    RecentWindowSize = table.Column<int>(type: "INTEGER", nullable: false),
+                    RecentHalfLife = table.Column<int>(type: "INTEGER", nullable: false),
                     Lambda = table.Column<double>(type: "REAL", nullable: false),
                     Alpha = table.Column<double>(type: "REAL", nullable: false),
                     Beta = table.Column<double>(type: "REAL", nullable: false),
@@ -64,11 +64,11 @@ namespace BrazilianLotteryPlatform.Migrations
 
             migrationBuilder.InsertData(
                 table: "LotteryConfigs",
-                columns: new[] { "Id", "Alpha", "BasePrice", "Beta", "Delta", "Gamma", "GapEpsilon", "Lambda", "MaxBins", "MaxNumbersPerGame", "MaxParity", "MaxRepetition", "MaxSum", "MaxValue", "MinBins", "MinNumbersPerGame", "MinRepetition", "MinSum", "MinValue", "Name", "RecentWindowSize" },
+                columns: new[] { "Id", "Alpha", "BasePrice", "Beta", "Delta", "Gamma", "GapEpsilon", "Lambda", "MaxBins", "MaxNumbersPerGame", "MaxParity", "MaxRepetition", "MaxSum", "MaxValue", "MinBins", "MinNumbersPerGame", "MinRepetition", "MinSum", "MinValue", "Name", "RecentHalfLife" },
                 values: new object[,]
                 {
-                    { "lotofacil", 1.5, 3.50m, 0.90000000000000002, 1.0, 1.8, 1.25, 0.45000000000000001, 5, 20, 9, 10, 220, 25, 5, 15, 6, 170, 1, "Loto Facil", 400 },
-                    { "mega-sena", 1.5, 6.00m, 1.3999999999999999, 1.0, 1.25, 1.2, 0.55000000000000004, 5, 20, 4, 1, 236, 60, 4, 6, 0, 130, 1, "Mega-Sena", 270 }
+                    { "lotofacil", 1.5, 3.50m, 0.90000000000000002, 1.0, 1.8, 1.25, 0.45000000000000001, 5, 20, 9, 10, 220, 25, 5, 15, 6, 170, 1, "Loto Facil", 140 },
+                    { "mega-sena", 20.0, 6.00m, 0.0, 0.0, 0.0, 1.2, 1.0, 5, 20, 4, 1, 236, 60, 4, 6, 0, 130, 1, "Mega-Sena", 300 }
                 });
         }
 
