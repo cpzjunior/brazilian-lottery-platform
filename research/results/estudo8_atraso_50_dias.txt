@@ -1,0 +1,17 @@
+===== Atraso de 50 dias (janela 47 a 53) =====
+Sorteios no período: 6534; na janela de 47 a 53 dias: 2766 (1788 datas de 4287)
+Primária: repetição padronizada média na janela -0.007, fora -0.031; p unilateral = 0.166
+Secundária: z² médio na janela 0.956, fora 0.975; p unilateral = 0.722
+  mega-sena: 695 sorteios na janela, repetição padronizada -0.051 contra -0.020
+  quina: 1508 sorteios na janela, repetição padronizada +0.015 contra -0.020
+  lotofacil: 563 sorteios na janela, repetição padronizada -0.009 contra -0.075
+
+===== Atraso de 21 dias (janela 18 a 24) =====
+Sorteios no período: 6534; na janela de 18 a 24 dias: 2783 (1803 datas de 4287)
+Primária: repetição padronizada média na janela -0.023, fora -0.019; p unilateral = 0.570
+Secundária: z² médio na janela 0.996, fora 0.945; p unilateral = 0.057
+  mega-sena: 700 sorteios na janela, repetição padronizada -0.077 contra -0.001
+  quina: 1524 sorteios na janela, repetição padronizada -0.002 contra -0.008
+  lotofacil: 559 sorteios na janela, repetição padronizada -0.015 contra -0.070
+
+Dois atrasos testados: critério corrigido p < 0,005 em cada um.

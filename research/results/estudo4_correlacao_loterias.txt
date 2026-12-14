@@ -1,0 +1,4 @@
+par | noites | período | r | IC 95% | p unilateral | p Holm | equivalência
+mega-sena x quina | 1967 | 2009-01-03 a 2026-11-19 | +0.0201 | -0.024 a +0.064 | 0.184 | 0.553 | não
+mega-sena x lotofacil | 1188 | 2009-04-15 a 2026-11-26 | +0.0227 | -0.034 a +0.079 | 0.217 | 0.553 | não
+quina x lotofacil | 3432 | 2005-08-02 a 2026-11-19 | +0.0122 | -0.021 a +0.046 | 0.239 | 0.553 | sim

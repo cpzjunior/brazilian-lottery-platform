@@ -1,0 +1,14 @@
+GCP 1 (07/08/1998 a 12/12/2015):
+  sorteios 6459, em datas de evento 522 (338 datas)
+  z² médio: eventos 1.067, outras 0.959; p unilateral 0.036
+  mega-sena: 139 sorteios em datas de evento, z² 1.212 contra 0.943
+  quina: 293 sorteios em datas de evento, z² 1.011 contra 0.970
+  lotofacil: 90 sorteios em datas de evento, z² 1.025 contra 0.947
+  correlação mega-sena x quina: 108 noites de evento, r -0.039 contra -0.002 (z da diferença -0.37)
+  correlação mega-sena x lotofacil: 15 noites de evento, r -0.516 contra +0.027 (z da diferença -2.01)
+  correlação quina x lotofacil: 74 noites de evento, r -0.027 contra +0.014 (z da diferença -0.33)
+
+GCP 2.0 (replicação, 28/06/2023 a 11/10/2024):
+  sorteios 932, em datas de evento 70 (30 datas)
+  z² médio: eventos 0.953, outras 0.967; p unilateral 0.520
+  dentro da janela do evento: 27 sorteios, z² médio 0.850

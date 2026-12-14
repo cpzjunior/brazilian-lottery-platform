@@ -1,0 +1,2 @@
+Média de z² na Virada: 0.961 (esperado 1); p = 0.467
+Números de 1 a 31: 53 de 108; esperado 55.8; z = -0.56; p unilateral = 0.713

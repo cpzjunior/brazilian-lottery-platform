@@ -1,0 +1,17 @@
+Concursos: 3091 (18546 bolas). Esperado por final: 1854.6
+Contagem por cano (final): 1(1): 1801, 2(2): 1836, 3(3): 1933, 4(4): 1912, 5(5): 1809, 6(6): 1844, 7(7): 1878, 8(8): 1842, 9(9): 1804, 10(0): 1887
+p suavidade (primário) = 0.345; qui-quadrado uniformidade p = 0.324
+Finais 5 e 6 (canos sobre o coletor): 3653 contra 3709 esperados (z = -1.08)
+Finais 3 e 4: 3845 contra 3709 esperados (z = +2.61)
+
+Por período (exploratório):
+  antes de 2009 (1-1035): concursos 1035, p suavidade 0.129, z finais 5 e 6 -1.96, z finais 3 e 4 +2.52
+  desde 2009 (1036-): concursos 2056, p suavidade 0.236, z finais 5 e 6 +0.07, z finais 3 e 4 +1.41
+
+Por posição de extração, desde 2009 (previsão 3, decaimento):
+  bola 1: p suavidade 0.259, qui-quadrado p 0.749, z finais 5 e 6 +0.71, z finais 3 e 4 +0.10
+  bola 2: p suavidade 0.563, qui-quadrado p 0.437, z finais 5 e 6 -0.23, z finais 3 e 4 -0.01
+  bola 3: p suavidade 0.482, qui-quadrado p 0.833, z finais 5 e 6 -0.18, z finais 3 e 4 +0.21
+  bola 4: p suavidade 0.314, qui-quadrado p 0.664, z finais 5 e 6 -0.40, z finais 3 e 4 +0.04
+  bola 5: p suavidade 0.283, qui-quadrado p 0.024, z finais 5 e 6 -0.23, z finais 3 e 4 +2.25
+  bola 6: p suavidade 0.325, qui-quadrado p 0.531, z finais 5 e 6 +0.49, z finais 3 e 4 +0.71

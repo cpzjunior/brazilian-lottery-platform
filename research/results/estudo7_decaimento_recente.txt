@@ -1,0 +1,12 @@
+Concursos testados: 2791 (301 a 3091)
+Primária: percentil médio dos sorteados 0.5054 (0,5 ao acaso); z = +2.55; p unilateral = 0.005
+Secundária: acertos entre os 6 de maior peso 1734 (esperado 1675); z = +1.60
+Exploratório, desde 2009 (1036-): 2056 concursos, percentil médio 0.5061, z = +2.47
+Exploratório, desde 2019 (2111-): 981 concursos, percentil médio 0.5087, z = +2.40
+
+Diagnóstico (exploratório):
+  z por meia-vida: 25: +1.55, 100: +2.33, 300: +2.55, 1000: +2.81, sem decaimento: +2.47
+  tempo invertido (pesos vindos de sorteios futuros), meia-vida 300: z = +2.61
+  correlação das frequências dos 60 números, 1-1035 x 1036-2110: r = -0.024 (p = 0.858)
+  correlação das frequências dos 60 números, 1-1035 x 2111-3091: r = -0.030 (p = 0.821)
+  correlação das frequências dos 60 números, 1036-2110 x 2111-3091: r = +0.383 (p = 0.003)

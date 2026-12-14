@@ -1,0 +1,5 @@
+Todos: 500 eventos, z médio 0.327, Stouffer 7.31 (oficial: 7,31)
+agendado: 251 eventos, z médio 0.336, Stouffer 5.33
+imprevisivel: 213 eventos, z médio 0.294, Stouffer 4.29
+ambiguo: 36 eventos, z médio 0.458, Stouffer 2.75
+Diferença imprevisível - agendado: -0.043; p unilateral 0.670

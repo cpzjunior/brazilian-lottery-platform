@@ -1,0 +1,501 @@
+evento,data,nome,z
+1,19980807,Embassy Bombings,3.209
+3,19980820,"US Airstrikes, Afghanistan",1.146
+4,19980903,Swissair 111 crash,1.336
+5,19980908,"McGwire, record homerun",1.320
+6,19980911,Clinton Affair Grand Jury,0.387
+7,19981030,"Nicaragua, Casitas collapse",-1.085
+8,19981030,"Nicaragua, Casitas flooding",1.215
+9,19981113,"Global Peace Vigil, Twyman",1.223
+11,19981210,World Peace Prayer,-0.135
+12,19981217,"Iraq, Bombing",-0.535
+13,19981219,House votes impeachment,-0.934
+14,19981224,"Christmas Eve, UTC",-1.026
+15,19981224,"Christmas Eve, EST",-0.079
+16,19981224,"Christmas Eve, PST",-0.715
+17,19981231,"New Years, 24 hrs",-0.171
+21,19990125,"Colombia, Armenia Quake",0.823
+22,19990212,Senate acquits Clinton,0.217
+23,19990324,Nato Bombs Yugoslavia,1.691
+24,19990329,Dow Closes Over 10000,0.384
+25,19990403 - 19990503,Praying for Peace,0.819
+26,19990420,Littleton School Tragedy,-0.844
+27,19990505,"Autonomy, Israel, PLO",-0.057
+28,19990610,"""Peace at Last"", Headlines",0.505
+29,19990610,"Yugo War Ends, Milosevic",1.313
+31,19990717,"JFK Jr Crash, 3 Hours",1.344
+32,19990801,"India, Train Crash",1.813
+35,19990817,"Turkey, Earthquake, 4 Hours",-0.171
+36,19990930,"Japan, Nuclear Accident",1.088
+37,19991025,Billion Person Meditation,2.242
+39,19991029-30,"Typhoon, India, 24 Hours",-0.039
+40,19991112,"Earthquake, Turkey II, 2 Hrs ?",-0.105
+41,19991222,"Full Moon, Solstice, 4.8 Min",-0.845
+42,19991231,"New Year, Y2K, 24 hrs",-0.407
+43,19991231,"New Year, Y2K, Variance",0.157
+45,20000101,"Just A Minute, 1 Min Epoch",0.697
+46,20000321-26,"Papal Visit, Israel",2.428
+47,20000423,Great Experiment II,-0.230
+48,20000504,World Earth Healing Day,-0.413
+49,20000725,"Concorde Crash, Paris",-0.715
+50,20000812,"Kursk Tragedy, 30-min",1.625
+51,20000812-21,"Kursk, 10 days",1.330
+52,20000824,US TV: Survivors Finale,-0.471
+53,20000828-31,Peace Summit Relig Spirit,-0.446
+54,20000915,Olympic Opening Ceremony,0.022
+55,20000924,Group Mind Meditation,1.720
+56,20001003,Pierre Trudeau Funeral,1.982
+57,20001022,Group Mind Meditation 2,-2.085
+58,"20001107, 8, 9 ...",US Election 2000,0.159
+59,20001112,Group Mind Meditation 3,0.027
+60,20001126,Group Mind Meditation 4,-0.028
+61,20001130,Miss World 2000,1.242
+62,20001208,US Election 2000,0.438
+63,20001212,"US Election 2000, Finality",0.934
+64,20010101,New Year 2000-2001 Mean,-1.776
+65,20010101,New Year 2000-2001 Var,-0.709
+67,20010113,Central America Quake,1.446
+68,20010120,Bush Inauguration,-0.550
+69,20010124,"Kumbh Mela, India",1.457
+70,20010126,Western India Quake,-1.042
+71,20010331,WorldPuja Webcast,0.591
+72,20010401,Johrei Ceremonies,1.419
+73,20010422,"Earth Day, 2001",1.595
+74,20010507,Full Moon in Taurus,0.948
+75,20010520,World Peace Meditation,0.773
+76,20010621,World Earth Healing Day,0.609
+77,20010621,Roll Your Own Blackout,-0.807
+78,20010713,Beijing Gets 2008 Olympics,0.681
+79,20010809-17,Buddhist Stupa Ceremony,-0.213
+80,20010911,"Terrorist Disaster, Sept 11",1.873
+82,20010914,"Silent Prayer, Sept 14",1.087
+83,20010922,Sea to Shining Sea,1.713
+84,20010923-27,MUM Peace Meditation,0.345
+85,20011007,Begin Afghan Bombing,0.684
+86,20011012,Children Pledge Allegiance,0.568
+87,20011015,Binding Spell on Bin Laden,0.616
+88,20011017,Assassination in Israel,1.573
+89,20011031,"World Series, Yankee St",0.267
+90,20011111,World-Wide Meditation,-0.447
+91,20011112,Crash of AA 587,-1.123
+92,20011116,Ramadan Muslim Prayer,1.836
+93,20011116,WorldPuja Meditation,-0.802
+94,20011203,George Harrison Tribute,0.222
+95,20011206,Sir Peter Blake Murdered,-0.908
+96,20011209-14,Astrological Moments,2.207
+97,20020101,"New Year 2001-2002, Mean",1.466
+98,20020101,"New Year 2002, Var",0.530
+99,20020117,"Volcanic Eruption, Congo",-0.034
+100,20020128,Astrid Lindgren Dies,0.513
+101,20020209,Winter Olympic Opening,1.215
+102,20020315,Sri Lanka Peace Meditation,-0.085
+103,20020325,"Earthquake, Afghanistan",-0.680
+104,20020327,Passover Bombing,-.064
+105,20020403,"Jenin Incursion, Israel",0.487
+106,20020414,Tiger Woods Triumph,-0.147
+107,20020420,Indigo Peace Meditation,-1.303
+108,20020426,Erfurth School Shooting,0.756
+109,20020607,World Cup Soccer,-0.082
+110,20020620-23,Astrological Moments II,1.208
+111,20020621,Summer Solstice 2002,-0.636
+112,20020630,World Cup Soccer,0.147
+113,20020822,World Healing Day,0.993
+114,20020911,"911 Anniversary, March Pred",1.307
+115,20020911,"911 Anniversary, Mean",-1.599
+117,20021003,Korea's Birthday,-2.060
+118,20021012,Bali Bombing,-0.274
+119,20021012,Twyman in Baghdad,0.032
+120,20021012,EarthDance 2002,-0.056
+121,20021025,Wellstone Crash,0.489
+122,20021026,Chechen Hostage Crisis,0.401
+123,20021128,Kenyan Terrorist Attacks,-0.700
+124,20021227,"Suicide Bombing, Grozny",-0.036
+125,20030101,"New Year, 2003, Mean",-1.723
+126,20030101,"New Year, 2003, Var",-0.303
+127,20030105,Tel Aviv Bombing,-0.008
+128,20030118,Antiwar Protests,1.207
+129,20030201,Columbia Shuttle Disaster,-1.014
+130,20030209,Peace Meditations,-0.244
+131,20030215,Global Peace Demonstrations,1.483
+132,20030218,Korean Subway Fire,0.625
+133,20030303,Lysistrata and Women,-1.707
+134,20030308,Gather The Women,-0.532
+135,20030312,Serbian Assassination,-1.243
+136,20030316,Candlelight Vigil,1.783
+137,20030320,War in Iraq,-0.422
+138,20030401,GE Prayer for Bush,-0.155
+139,20030409,"Saddam Falls, War Ends",1.341
+140,20030512,Bombing in Riyadh,0.560
+141,20030516,Bombing in Morroco,1.071
+142,20030521,Earthquake in Algeria,0.551
+143,20030604,"Aqaba Summit, Middle East",1.136
+144,20030704,Rainbow 4th of July,-0.693
+145,20030725,"Love, Peace, Water",0.154
+146,20030727,Manila Coup Attempt,1.054
+147,20030814,Blackout 2003,-1.205
+148,20030819,"Baghdad, UN Bombing",-0.175
+149,20030827,Mars Close Approach,0.623
+150,20030910,World Healing 2003,-1.082
+151,20030911,911 Anniversary,-0.382
+152,20030912,Typhoon in Korea,0.365
+153,20030921,Dalai Lama in NYC,0.145
+154,20031109,Harmonic Concordance,0.612
+155,20031115,Turkish Synagogue Bomb,0.425
+156,20031120,Turkish Bank & Consulate,0.091
+157,20031205,Russian Bombing,-1.488
+158,20031213,Saddam Hussein Captured,0.451
+159,20031218,Opra Winfrey in Africa,0.711
+160,20031226,"Earthquake in Bam, Iran",0.618
+161,20031227,60 Seconds for Peace,1.303
+162,20040101,"New Year, 2004, Mean",0.180
+163,20040101,"New Year, 2004, Var",-0.684
+164,20040201,Hadj Ritual Tragedy,0.742
+165,20040218,Iran Train Explosion,1.226
+166,20040229,Oscar Ceremonies,0.159
+167,20040302,Attacks on Shiites,0.617
+168,20040311,Terror Attacks in Madrid,-1.971
+169,20040312,Demonstrations in Spain,1.582
+170,20040320,Global Day of Peace,-1.324
+171,20040324,"Cricket, India vs Pakistan",1.243
+172,20040417,Rantisi Assassination,-1.110
+173,20040422,Korean Train Explosion,0.746
+174,20040524,Floods in Haiti,0.534
+175,20040624,Iraq Insurgent Bombs,0.751
+176,20040722,"Train Crash, Turkey",-0.854
+177,20040729,"Democratic Conv, Kerry",1.881
+178,20040801,Fire in Paraguay,0.364
+179,20040812,Bob Morris,0.461
+180,20040813,Olympic Opening Athens,-1.289
+181,20040831,Day of Violence,1.401
+182,20040902,"Republican Conv, Bush",-0.445
+183,20040903,Russian School Hostages,2.266
+184,20040919,Earthdance 2004,-1.490
+185,20040921,Peace Vigil + Hurricane,-1.533
+186,20041007,"Bombing, Taba, Egypt",1.252
+187,20041102,US Elections 2004,-1.223
+188,20041111,Arafat Dead,1.583
+189,20041226,Tsunami Indian Ocean,0.094
+190,20050101,"New Year, 2005, Mean",-0.634
+191,20050101,"New Year, 2005, Var",-1.838
+192,20050130,Elections in Iraq,1.606
+193,20050214,Hariri Assassination,0.169
+194,20050301,Siyum Daf Yomi,-0.091
+195,20050328,"Quake, Indian Ocean",0.244
+196,20050402,Pope John Paul II Dies,0.057
+197,20050408,Pope John's Funeral,1.781
+198,20050409,Prince Charles' Wedding,1.495
+199,20050423,Oraworld Resonance,1.866
+200,20050702,Live 8 Concert,-2.003
+201,20050707,London Bombings,0.181
+202,20050829,Hurricane Katrina,-0.726
+203,20050831,"Stampede, Baghdad Bridge",2.193
+204,20050924,End the War Rally,1.638
+205,20051001,Bali Bombing 2,1.844
+206,20051008,Earthquake Pakistan,1.739
+207,20051029,India Train Crash,0.347
+208,20051029,India Delhi Bombs,0.125
+209,20051109,Jordan Bombs,1.553
+210,20051231,New Year Dev-Net Var,-0.510
+211,20051231,New Year Covar Min,0.880
+212,20060112,Hadj Stoning Stampede,0.835
+213,20060217,Mudslide Philippines,0.771
+214,20060222,Golden Dome Bombing,-0.878
+215,20060401,Planetary Play,-0.070
+216,20060422,Earth Day 2006,1.227
+217,20060527,Indonesian Earthquake,2.943
+218,20060708,Zarkawi News Release,-0.909
+219,20060711,Bombay Train Bombings,0.715
+220,20060722,Avebury Meditations,1.033
+221,20060730,"Qana, Lebanon",1.739
+222,20060810,Terror Plot Foiled,1.446
+223,20060729-0909,TM Resonance,-2.416
+224,20061002,Oraworld Reconciliation,-0.194
+225,20061007,Native American Ceremony,0.883
+226,20061108,US Election Results 2006,1.429
+227,20061121,Gemayel Assassination,-0.662
+228,20061123,Global Deeksha,0.006
+229,20061123,Global Orgasm for Peace,0.604
+230,20061230,Saddam's Execution,-0.091
+231,20070101,"New Year Mean, 2007",0.610
+232,20070101,"New Year Var, 2007",0.580
+233,20070118,European Storms,1.092
+234,20070203,Iraq Worst Bombing,1.067
+235,20070214,World Sound Healing,0.019
+236,20070218,India Train Fire,-1.073
+237,20070331,Earth Hour Sydney,-0.729
+238,20070401,Solomon Islands Quake,0.445
+239,20070416,Virginia Tech Massacre,1.015
+240,20070428,Tai Chi & Chigong Day,0.855
+241,20070520,Global Peace Day,-2.113
+242,20070606,Lightning and Giuliani,0.591
+243,20070614,Palestine Split,0.751
+244,20070707,Live Earth,-0.095
+245,20070717,Fire the Grid,1.528
+246,20070801,Bridge Collapse,0.106
+247,20070815,Peru Earthquake,0.504
+248,20070902,Burning Man 2007,1.541
+249,20070915,Global OM,0.265
+250,20070921,International Day Peace,-0.897
+251,20071012,Gore Wins Nobel,1.501
+252,20071018,Bomb Bhutto Return,-1.665
+253,20071115-6,Bangladesh Hurricane,1.401
+254,20071211,Algerian Bombs,-0.150
+255,20071227,Bhutto Assassination,0.035
+256,20080101,"New Year Mean, 2008",1.427
+257,20080101,"New Year Var, 2008",1.088
+258,20080217,Kandahar Bombs,-0.502
+259,20080301,Attacks in Gaza,1.209
+260,20080314,Tibet Demonstrations,1.458
+261,20080422,Earthday 2008,0.595
+262,20080503,Cyclone in Myanmar,-0.125
+263,20080504,World Laughter Day,-0.242
+264,20080512,"Earthquake, China",-1.597
+265,20080519,"3 Min Silence, China",0.723
+266,20080603,Obama Wins Nomination,2.153
+267,20080707,Kabul Car Bombing,0.214
+268,20080808,Olympic Opening Beijing,1.281
+269,20080812,Georgia War Ends,-0.318
+270,20080816,World Meditation,1.194
+271,20080829,Obama Acceptance Denver,2.039
+272,20080903,Palin Acceptance Speech,1.695
+273,20080904,"McCain Accepts, St Paul",-0.273
+274,20080904,Peace Intention Expt,-1.645
+275,20080920,Islamabad Hotel Bombing,-0.568
+276,20080921,International Day of Peace,-0.043
+277,20080929,Bailout Vote Fails,1.255
+278,20080930,Temple Stampede Jodhpur,-0.782
+279,20081029,Phillies Win World Series,1.023
+280,20081029,"US Elections 2008, Obama",1.635
+281,20081126,Mumbai Terror Attacks,-0.590
+282,20081221,3rd Annual Global-O,0.590
+283,20090101,"New Year 2009, Mean",1.033
+284,20090101,"New year 2009, Variance",0.505
+285,20090103,Gaza Incursion,0.581
+286,20090115,Miracle on the Hudson,-1.784
+287,20090120,Obama Inauguration,-1.356
+288,20090207,Australian Bushfires,-1.032
+289,20090214,Valentine Meditations,2.878
+290,20090311,Winnenden School Shooting,-0.821
+291,20090402,G20 News Conference,0.884
+292,20090403,Binghamton Killing Spree,-0.936
+293,20090406,Earthquake L'Aquila Italy,-0.261
+294,20090422,"Earthday, 2009",0.052
+295,20090424,Swine Flu Panic,-0.180
+296,20090516,India Elections 2009,0.763
+297,20090601,Air France Disappearance,0.796
+298,20090619,Iran Election Protests,1.552
+299,20090621,Live H2O Celebration,0.145
+300,20090625,Michael Jackson Dies,0.914
+301,20090707,Michael Jackson Memorial,-0.163
+302,20090725,Wansdyke Path 2009,1.537
+303,20090728,Fire the Grid II,0.619
+304,20090807,Typhoon Hits Taiwan,-0.530
+305,20090825,Ted Kennedy Dies,-0.030
+306,20090902,Earthquake in Java,1.191
+307,20090921,Internat Day of Peace,1.637
+308,20090929,Tsunami in Samoa,0.195
+309,20090930,Earthquake in Padang,1.449
+310,20091009,Obama Peace Nobel,0.4210
+311,20091024,Action 350 for Climate,0.052
+312,20091025,Baghdad Bombings,1.505
+313,20091106,Fort Hood Massacre,0.246
+314,20091126,Haj Arafat Vigil,-0.454
+315,20091127,Haj Stoning Mecca,0.830
+316,20091225,Bomb Attempt Dec 25,0.276
+317,20100101,"New Year Mean, 2010",0.887
+318,20100101,"New Year Variance, 2010",0.829
+319,20100101,Pakistan Volleyball Bomb,-1.422
+320,20100112,Earthquake Haiti,-2.060
+321,20100127,State of the Union,0.808
+322,20100212,Olympic Opening Vancouver,-0.957
+323,20100227,Chile Quake & Tsunami,1.089
+324,20100323,Health Care Reform,1.971
+325,20100329,Moscow Subway Bombings,0.794
+326,20100405,"Mine Explosion, W Va",-0.122
+327,20100408,Mudslides in Brazil,-1.165
+328,20100410,Polish President Killed,0.607
+329,20100414,Kumbh Mela 2010,1.578
+330,20100414,China Earthquake Aftermath,1.535
+331,20100422,Earthday 2010,-0.237
+332,20100510,Russian Coal Mine,1.429
+333,20100516,World Shift Day,-0.415
+334,20100528,Lahore Religious Terror,0.476
+335,20100531,Israel Attacks Flotilla,2.036
+336,20100611,World Cup 2010 Begin,-0.574
+337,20100711,World Cup Final 2010,-0.120
+338,20100717,Conscious Convergence,0.447
+339,20100724,Love Parade Tragedy,2.168
+340,20100721-20100801,Pakistani Floods,-1.165
+341,20100822,Chilean Miners Alive,2.137
+342,20100831,Iraq War Ends,0.948
+343,20100918,Billion Beats,0.486
+344,20100920,Astrology III.1,1.095
+345,20100921,Internat Peace Day,-0.580
+346,20101010,10.10.10 Celebrations,-0.161
+347,20101013,Chilean Miners Rescued,-0.810
+348,20101013,World Forum 2010,1.535
+349,20101025,Indonesia Quake Volcano,-0.601
+350,20101103,US Elections 2010,0.487
+351,20101111,10.11.11 Meditation,1.892
+352,20101122,Cambodia Bridge Tragedy,-1.911
+353,20101123,"North, South Korea Shelling",1.393
+354,20101128,Wikileaks Diplomatic Cables,1.188
+355,20101224,GoodEarthSingers,-1.126
+356,20110101,New Year Means,-0.282
+357,20110101,New Year Var,0.412
+358,20110101,Egypt Church Bomb,-0.631
+359,20110108,Congresswoman Giffords,0.632
+360,20110112,Brazilian Mudslides,2.330
+361,20110112,Tucson Memorial,-0.479
+362,20110124,Moscow Airport Bomb,0.854
+363,20110125,State of the Union 2011,1.530
+364,20110128,"Day of Rage, Egypt",0.088
+365,20110207,Egypt Mubarak Protests,1.084
+366,20110211,Mubarak Resigns,-0.666
+367,20110222,Quake Christchurch NZ,1.134
+368,20110302,Libyan Turmoil Continues,1.489
+369,20110308,Women's Day 2011,-0.326
+370,20110309,Do As One 2011,0.586
+371,20110311,Japan Quake Tsunami,0.212
+372,20110318,Mideast & Japan,0.418
+373,20110331,Water Meditation,-0.485
+374,20110422,Earthday 2011,0.282
+375,20110424,Sai Baba Dies,-2.629
+376,20110429,Royal Wedding,-0.102
+377,20110501,Pope Paul Beatification,0.450
+378,20110502,Bin Laden Killed,0.363
+379,20110522,Tornado Joplin MO,0.663
+380,20110708,"Atlantis, Last Launch",1.179
+381,20110717,Women's World Cup,-0.224
+382,20110722,"Oslo Bomb, Murder",1.616
+383,20110723,China Train Crash,0.618
+384,20110805,Downgrade+Helicopter,-0.560
+385,20110808,UK Rioting,0.788
+386,20110814,Rain in Tunisia,0.878
+387,20110821,Libya Day 1,0.837
+388,20110823,East Coast Quake,1.594
+389,20110827,Hurricane Irene,1.171
+390,20110911,10th Anniversary 9/11,0.136
+391,20110921,Internat Peace Day 2011,3.136
+392,20110922,Troy Davis Execution,-0.507
+393,20110924,Wall Street Protests,0.858
+394,20111004,"Bombing, Mogadishu",-1.988
+395,20111005,Steve Jobs RIP,2.145
+396,20111019,Thailand and Greece,-2.935
+397,20111020,Gaddafi Killed,2.380
+398,20111023,Earthquake Turkey,1.752
+399,20111111,11-11-11 Meditations,-0.124
+400,20111206,Kabul Shiite Bombing,-0.533
+401,20111213,Gunman in Liege,-0.029
+402,20111217,Philippine Floods,0.121
+403,20111219,Kim Jong-Il Dies,0.155
+404,20120101,New Year Means,0.440
+405,20120101,New Year Var,0.898
+406,20120113,Cruise Ship Disaster,-0.476
+407,20120120,SOPA Blackout,-1.119
+408,20120124,State of the Union 2012,-0.112
+409,20120209,Syrian Tragedy Cont.,1.084
+410,20120214,Honduran Prison Fire,0.757
+411,20120310,Do As One Day 2012,-2.730
+412,20120402,Oakland Shootings,-0.659
+413,20120404,Mogadishu Bombing,1.987
+414,20120407,Pakistan Avalanche,0.798
+415,20120430,Bengal Ferry Disaster,-0.486
+416,20120505,Climate Impact Day,1.165
+417,20120510,Damascus Bombing,-0.355
+418,20120525,Massacre Syria,-0.799
+419,20120628,Obamacare SCOTUS,1.222
+420,20120701,Mexico Election,1.429
+421,20120712,"Massacre, Tremseh",0.197
+422,20120720,Batman Shooting,1.595
+423,20120727,"Olympic Open, London",-0.274
+424,20120805,Sikh Temple Shootings,0.341
+425,20120830,Romney Acceptance,0.121
+426,20120901,Burning Man 2012,0.783
+427,20120906,Obama Acceptance,-1.031
+428,20120911,Karachi Factory Fire,0.413
+429,20120921,Internat Day Peace,1.308
+430,20121029,Sandy Hits GCP,-0.164
+431,20121106,Obama Re-elected,1.414
+432,20121106,Palestine UN Vote,-0.855
+433,20121204,Philippine Typhoon,0.580
+434,20121212,Mastershift Meditations,0.378
+435,20121214,School Shooting CT,-1.277
+436,20121221,End of Mayan Calendar,1.008
+437,20121230,Dr. Tomorrow Passes,2.064
+438,20130101,New Year Means,0.444
+439,20130101,New Year Var,-0.176
+440,20130110,Quetta Bombing,0.563
+441,20130120,Obama 2nd Inauguration,-1.618
+442,20130127,Brazil Club Fire,-0.373
+443,20130210,Kumbh Mela 2013,1.116
+444,20130211,Pope Benedikt Resigns,1.359
+445,20130214,V-day and Toning,0.005
+446,20130305,Hugo Chavez Dies,-0.417
+447,20130308,International Women's Day,0.943
+448,20130313,Pope Francis Elected,0.891
+449,20130415,Boston Bombing,-0.723
+450,20130417,Thatcher Funeral,-0.260
+451,20130420,"Earthquake, Sichuan",1.411
+452,20130424,Bangladesh Factory Collapse,-0.404
+453,20130516,Night of Hopes,0.907
+454,20130520,Oklahoma Tornados,1.308
+455,20130617,Floods North India,-0.631
+456,20130623,Global Meditation Movement,-0.083
+457,20130629,Arizona Firefighters Die,-0.777
+458,20130703,"Egypt, Morsi Ousted",-1.458
+459,20130723,Royal Birth,1.227
+460,20130724,Spanish Train Crash,-1.395
+461,20130814,Chaos in Egypt,0.176
+462,20130825,Global Meditation,1.924
+463,20130831,Burning Man 2013,0.986
+464,20130916,Washington Shootings,-0.384
+465,20130921,Peace Day 2013,-0.028
+466,20130924,"Quake, Baluchistan",0.292
+467,20131003,Shipwreck Lampedusa,0.660
+468,20131012,Conscious Evolution,0.113
+469,20131105,Million Mask March,1.329
+470,20131108,Typhoon Philippines,0.559
+471,20131123,Portal Activation,0.503
+472,20131205,Nelson Mandela Dies,2.238
+473,20140101,New Year Mean,0.202
+474,20140101,New Year Var,0.338
+475,20140207,"Winter Olympics, 2014",0.834
+476,20140214,"Valentines Day, 2014",-0.579
+477,20140308,Malaysian Air MH370,0.395
+478,20140416,Korean Ferry Disaster,-0.070
+479,20140502,Landslide Afghanistan,-1.476
+480,20140609,ISIS in Iraq,-0.441
+481,20140623,Journalists in Egypt,1.497
+482,20140708,Germany vs Brazil,1.324
+483,20140717,Malaysia Air Crash,-0.241
+484,20140808,Global Peace Meditation,-0.729
+485,20140811,Robin Williams Dead,0.305
+486,20140919,Scottish Referendum,0.500
+487,20140921,Climate and Peace,2.721
+488,20141022,Ottawa Terror,-0.071
+489,20141110,Nigeria Bombing,-1.388
+490,20141215,Sydney Siege,-0.779
+491,20141216,Pakistani School Slaughter,0.263
+492,20141221,Winter Solstice 2014,-0.851
+493,20141228,Air Asia 8501,0.765
+494,20150101,New Year Mean 2015,-0.173
+495,20150101,New Year Var 2015,-0.405
+496,20150107,Charlie Hebdo & Yemen,1.069
+497,20150111,Rally for Unity,0.239
+498,20150214,Terror in Copenhagen,-0.752
+499,20150215,ISIS Murders Copts,0.997
+500,20150320,Yemen Mosque Bombings,-0.526
+501,20150324,Germanwings Crash,-0.965
+502,20150422,Global Meditation,-0.431
+503,20150425,Nepal Earthquake,0.633
+504,20150517,Fuji Declaration,-0.108
+505,20150617,Charleston Murders,1.070
+506,20150714,Iran Nuclear Deal,1.328
+507,20150911,Mecca Crane Falls,0.389
+508,20150921,Internat Peace Day 2015,2.072
+509,20150924,Hadj Tragedy 2015,1.001
+510,20151010,Turkey Peace March Bombing,0.634
+511,20151113,Paris Terror Attacks,-0.872
+512,20151212,Arba'een 2015,-0.117
+513,20151212,"Climate Agreement, Mass Meditation",1.013

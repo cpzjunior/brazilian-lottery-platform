@@ -1,0 +1,2 @@
+Concursos: 3091. Números de 1 a 31: 9488 de 18546 (0.5116); esperado 9582 (0.5167)
+z = -1.45; p unilateral = 0.926
