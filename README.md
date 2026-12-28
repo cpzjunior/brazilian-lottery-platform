@@ -250,6 +250,8 @@ Generates games based on groups defined by number count and quantity. If the his
 
 Groups with a quantity less than or equal to zero or a number of selections outside the configuration limits are ignored.
 
+The numbers shared by any two games of the same response, including games of different groups, are limited. The limit is `maxRepetition / minNumbersPerGame` times the size of the smaller game, rounded, and never below the overlap that the lottery range makes unavoidable. For example, with `maxRepetition` 1 and `minNumbersPerGame` 6, games of 12 and 11 numbers share at most 2. Fixed numbers do not count. When no more games fit, the limit is raised one number at a time. The same rule applies to generation by budget.
+
 - **Response `200 OK`:** list of `LotteryGameResponse` objects.
 
 ```json

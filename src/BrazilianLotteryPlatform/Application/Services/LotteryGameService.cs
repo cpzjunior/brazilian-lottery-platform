@@ -233,7 +233,7 @@ public class LotteryGameService : ILotteryGameService
                 lotteryConfig,
                 frequencies);
 
-        List<LotteryGameResponse> games = [];
+        List<HashSet<int>> games = [];
 
         foreach (LotteryGameRequest request in validRequests)
         {
@@ -245,18 +245,19 @@ public class LotteryGameService : ILotteryGameService
                     request.Quantity,
                     request.Numbers,
                     fixedNumbers: request.FixedNumbers,
-                    fixedNumbersInAllGames: request.FixedNumbersInAllGames);
+                    fixedNumbersInAllGames: request.FixedNumbersInAllGames,
+                    previousGames: games,
+                    limitOverlap: true);
 
-            foreach (HashSet<int> numbers in generatedGames)
-            {
-                games.Add(new LotteryGameResponse
-                {
-                    Numbers = numbers.Order().ToList()
-                });
-            }
+            games.AddRange(generatedGames);
         }
 
-        return games;
+        return games
+            .Select(numbers => new LotteryGameResponse
+            {
+                Numbers = numbers.Order().ToList()
+            })
+            .ToList();
     }
 
     /// <summary>

@@ -250,6 +250,8 @@ Gera jogos com base em grupos de quantidade e tamanho. Se o histórico estiver v
 
 Grupos com quantidade menor ou igual a zero ou número de escolhas fora dos limites da configuração são ignorados.
 
+As dezenas em comum entre dois jogos quaisquer da mesma resposta, inclusive de grupos diferentes, são limitadas. O limite é `maxRepetition / minNumbersPerGame` vezes o tamanho do menor jogo, arredondado, e nunca fica abaixo da repetição que o intervalo da loteria torna inevitável. Por exemplo, com `maxRepetition` 1 e `minNumbersPerGame` 6, jogos de 12 e 11 dezenas têm no máximo 2 em comum. Dezenas fixas não contam. Quando não cabem mais jogos, o limite sobe uma dezena por vez. A mesma regra vale para a geração por orçamento.
+
 - **Response `200 OK`:** lista de objetos `LotteryGameResponse`.
 
 ```json

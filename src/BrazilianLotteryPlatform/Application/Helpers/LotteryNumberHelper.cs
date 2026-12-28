@@ -15,10 +15,16 @@ public static class LotteryNumberHelper
 {
     private const int MinimumAttempts = 1_000;
     private const int AttemptsPerGame = 500;
+    private const int MaximumFailuresPerOverlapLimit = 200;
 
     /// <summary>
     /// Generates lottery games using weighted random selection and configured validation rules.
     /// </summary>
+    /// <remarks>
+    /// When requested, the numbers shared by any two games are limited in the same proportion that
+    /// <see cref="LotteryConfig.MaxRepetition"/> has to the base game size. Fixed numbers do not count.
+    /// The limit is raised one number at a time when no more games fit in it.
+    /// </remarks>
     /// <param name="config">Lottery configuration settings.</param>
     /// <param name="historyList">Historical lottery draws for reference.</param>
     /// <param name="scoreList">Numbers with their associated scores.</param>
@@ -27,6 +33,8 @@ public static class LotteryNumberHelper
     /// <param name="random">The random number generator.</param>
     /// <param name="fixedNumbers">Numbers to include in at least one game.</param>
     /// <param name="fixedNumbersInAllGames">Whether to include fixed numbers in every game.</param>
+    /// <param name="previousGames">Games already generated, which the new games must also differ from.</param>
+    /// <param name="limitOverlap">Whether to limit the numbers shared by any two games.</param>
     /// <returns>A collection of unique games represented as sets of numbers.</returns>
     public static IReadOnlyList<HashSet<int>> GenerateLotteryNumbers(
         LotteryConfig config,
@@ -36,7 +44,9 @@ public static class LotteryNumberHelper
         int? numbersPerGame = null,
         Random random = null,
         IEnumerable<int> fixedNumbers = null,
-        bool fixedNumbersInAllGames = false)
+        bool fixedNumbersInAllGames = false,
+        IReadOnlyList<HashSet<int>> previousGames = null,
+        bool limitOverlap = false)
     {
         if (numberOfGames <= 0)
             return [];
@@ -53,7 +63,9 @@ public static class LotteryNumberHelper
             numbersPerGame,
             random,
             fixedNumbers,
-            fixedNumbersInAllGames);
+            fixedNumbersInAllGames,
+            previousGames,
+            limitOverlap);
     }
 
     /// <summary>
@@ -71,6 +83,8 @@ public static class LotteryNumberHelper
     /// <param name="random">The random number generator.</param>
     /// <param name="fixedNumbers">Numbers to include in at least one game.</param>
     /// <param name="fixedNumbersInAllGames">Whether to include fixed numbers in every game.</param>
+    /// <param name="previousGames">Games already generated, which the new games must also differ from.</param>
+    /// <param name="limitOverlap">Whether to limit the numbers shared by any two games.</param>
     /// <returns>A collection of unique games represented as sets of numbers.</returns>
     internal static IReadOnlyList<HashSet<int>> GenerateFromOrderedHistory(
         LotteryConfig config,
@@ -80,7 +94,9 @@ public static class LotteryNumberHelper
         int? numbersPerGame = null,
         Random random = null,
         IEnumerable<int> fixedNumbers = null,
-        bool fixedNumbersInAllGames = false)
+        bool fixedNumbersInAllGames = false,
+        IReadOnlyList<HashSet<int>> previousGames = null,
+        bool limitOverlap = false)
     {
         if (numberOfGames <= 0)
             return [];
@@ -120,12 +136,39 @@ public static class LotteryNumberHelper
             Math.Max(MinimumAttempts, (long)numberOfGames * AttemptsPerGame));
 
         List<HashSet<int>> games = [];
-        HashSet<string> generatedGames = [];
+        HashSet<string> generatedGames = (previousGames ?? [])
+            .Select(CreateGameKey)
+            .ToHashSet();
+
+        List<OverlapReference> overlapReferences = limitOverlap
+            ? (previousGames ?? [])
+                .Select(game => CreateOverlapReference(config, game, gameSize, requiredNumbers))
+                .ToList()
+            : [];
+
+        // Raising the limit up to the game size uses at most about half of the attempts,
+        // so the limit alone does not reduce the number of games returned.
+        int failuresPerOverlapLimit = Math.Clamp(
+            maximumAttempts / (2 * (gameSize + 1)),
+            1,
+            MaximumFailuresPerOverlapLimit);
+
+        int overlapSlack = 0;
+        int consecutiveFailures = 0;
 
         for (int attempt = 0;
              attempt < maximumAttempts && games.Count < numberOfGames;
              attempt++)
         {
+            if (consecutiveFailures >= failuresPerOverlapLimit)
+            {
+                overlapSlack++;
+                consecutiveFailures = 0;
+            }
+
+            // Reset below when the attempt produces a valid game.
+            consecutiveFailures++;
+
             bool applyFixedNumbers =
                 fixedNumbersInAllGames || games.Count == 0;
 
@@ -146,7 +189,9 @@ public static class LotteryNumberHelper
                 SelectWeightedNumbers(
                     availableScores,
                     additionalNumbersCount,
-                    random));
+                    random,
+                    overlapReferences,
+                    overlapSlack));
 
             if (game.Count != gameSize)
                 continue;
@@ -172,9 +217,47 @@ public static class LotteryNumberHelper
                 continue;
 
             games.Add(game);
+            consecutiveFailures = 0;
+
+            if (limitOverlap)
+            {
+                overlapReferences.Add(
+                    CreateOverlapReference(config, game, gameSize, requiredNumbers));
+            }
         }
 
         return games;
+    }
+
+    /// <summary>
+    /// Creates the reference used to limit the numbers a new game shares with an existing one.
+    /// </summary>
+    /// <param name="config">Lottery configuration settings.</param>
+    /// <param name="existingGame">The game already generated.</param>
+    /// <param name="gameSize">The number of selections in the new game.</param>
+    /// <param name="fixedNumbers">The fixed numbers, which do not count as shared.</param>
+    /// <returns>The countable numbers of the existing game and how many of them can be shared.</returns>
+    private static OverlapReference CreateOverlapReference(
+        LotteryConfig config,
+        HashSet<int> existingGame,
+        int gameSize,
+        HashSet<int> fixedNumbers)
+    {
+        HashSet<int> numbers = existingGame
+            .Where(number => !fixedNumbers.Contains(number))
+            .ToHashSet();
+
+        double proportion = (double)config.MaxRepetition / Math.Max(1, config.MinNumbersPerGame);
+
+        int limit = (int)Math.Round(
+            proportion * Math.Min(gameSize, existingGame.Count),
+            MidpointRounding.AwayFromZero);
+
+        // Two games that together exceed the range always share numbers.
+        int rangeSize = config.MaxValue - config.MinValue + 1;
+        int unavoidable = gameSize + numbers.Count - rangeSize;
+
+        return new OverlapReference(numbers, Math.Max(0, Math.Max(limit, unavoidable)));
     }
 
     /// <summary>
@@ -183,11 +266,15 @@ public static class LotteryNumberHelper
     /// <param name="scores">The available numbers and their scores.</param>
     /// <param name="count">The number of selections required.</param>
     /// <param name="random">The random number generator.</param>
-    /// <returns>A set containing the selected numbers.</returns>
+    /// <param name="overlapReferences">The existing games whose shared numbers are limited.</param>
+    /// <param name="overlapSlack">How many shared numbers are allowed above each limit.</param>
+    /// <returns>A set with the selected numbers, smaller than requested when the limits leave no candidates.</returns>
     private static HashSet<int> SelectWeightedNumbers(
         IReadOnlyList<NumberScore> scores,
         int count,
-        Random random)
+        Random random,
+        IReadOnlyList<OverlapReference> overlapReferences,
+        int overlapSlack)
     {
         List<(int Number, double Weight)> candidates = scores
             .Select(score => (
@@ -198,6 +285,16 @@ public static class LotteryNumberHelper
             .ToList();
 
         HashSet<int> selected = [];
+        int[] remainingOverlaps = new int[overlapReferences.Count];
+
+        for (int index = 0; index < overlapReferences.Count; index++)
+        {
+            OverlapReference reference = overlapReferences[index];
+            remainingOverlaps[index] = reference.Limit + overlapSlack;
+
+            if (remainingOverlaps[index] == 0)
+                candidates.RemoveAll(candidate => reference.Numbers.Contains(candidate.Number));
+        }
 
         while (selected.Count < count && candidates.Count > 0)
         {
@@ -228,8 +325,19 @@ public static class LotteryNumberHelper
                 }
             }
 
-            selected.Add(candidates[selectedIndex].Number);
+            int selectedNumber = candidates[selectedIndex].Number;
+
+            selected.Add(selectedNumber);
             candidates.RemoveAt(selectedIndex);
+
+            for (int index = 0; index < overlapReferences.Count; index++)
+            {
+                OverlapReference reference = overlapReferences[index];
+
+                // Once the limit is reached, no other number of that game can be selected.
+                if (reference.Numbers.Contains(selectedNumber) && --remainingOverlaps[index] == 0)
+                    candidates.RemoveAll(candidate => reference.Numbers.Contains(candidate.Number));
+            }
         }
 
         return selected;
@@ -357,4 +465,11 @@ public static class LotteryNumberHelper
     {
         return string.Join(",", game.Order());
     }
+
+    /// <summary>
+    /// Represents an existing game and the limit of numbers a new game can share with it.
+    /// </summary>
+    /// <param name="Numbers">The numbers of the existing game that count as shared.</param>
+    /// <param name="Limit">The maximum number of shared numbers.</param>
+    private sealed record OverlapReference(HashSet<int> Numbers, int Limit);
 }

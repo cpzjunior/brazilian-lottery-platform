@@ -6,7 +6,9 @@ using BrazilianLotteryPlatform.Application.Interfaces.Repositories;
 using BrazilianLotteryPlatform.Application.Interfaces.Resolvers;
 using BrazilianLotteryPlatform.Application.Services;
 using BrazilianLotteryPlatform.Domain.Entities;
+using BrazilianLotteryPlatformTests.Application.Helpers;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Xunit;
@@ -140,6 +142,58 @@ public class LotteryGameServiceTests
         Assert.NotEmpty(result.Value);
         Assert.All(result.Value, game => Assert.Contains(6, game.Numbers));
         Assert.All(result.Value, game => Assert.DoesNotContain(61, game.Numbers));
+    }
+
+    [Fact]
+    public async Task Generate_WithDifferentGroups_LimitsNumbersSharedBetweenThem()
+    {
+        LotteryConfig config = LotteryFilterHelperTests.CreateMegaSenaConfig();
+        config.Alpha = 20;
+        config.Lambda = 0;
+        config.Beta = 0;
+        config.Gamma = 0;
+        config.Delta = 0;
+
+        // Twelve hot numbers that both games would otherwise pick; every other number was drawn once.
+        int[] hotNumbers = [8, 11, 14, 20, 23, 29, 32, 35, 41, 44, 47, 50];
+        int[] latestNumbers = [1, 2, 3, 58, 59, 60];
+
+        IEnumerable<int[]> otherDraws = Enumerable.Range(1, 60)
+            .Except(hotNumbers)
+            .Except(latestNumbers)
+            .Chunk(6);
+
+        IEnumerable<int[]> hotDraws = Enumerable.Repeat(hotNumbers.Chunk(6), 10)
+            .SelectMany(draws => draws);
+
+        List<LotteryHistory> history = otherDraws
+            .Concat(hotDraws)
+            .Append(latestNumbers)
+            .Select((numbers, index) => new LotteryHistory
+            {
+                LotteryConfigId = "test",
+                Draw = index + 1,
+                Numbers = numbers.ToHashSet()
+            })
+            .ToList();
+
+        LotteryGameService service = CreateService(
+            config,
+            history: history);
+
+        var result = await service.Generate(
+            "test",
+            [
+                new LotteryGameRequest { Numbers = 12, Quantity = 1 },
+                new LotteryGameRequest { Numbers = 11, Quantity = 1 }
+            ]);
+
+        Assert.True(result.IsSuccess);
+        Assert.Equal(2, result.Value.Count);
+        Assert.InRange(
+            result.Value[0].Numbers.Intersect(result.Value[1].Numbers).Count(),
+            0,
+            2);
     }
 
     [Fact]

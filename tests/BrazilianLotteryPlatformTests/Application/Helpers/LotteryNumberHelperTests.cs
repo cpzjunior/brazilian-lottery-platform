@@ -295,6 +295,168 @@ public class LotteryNumberHelperTests
         Assert.All(result, game => Assert.Equal(numbersPerGame, game.Count));
     }
 
+    [Theory]
+    [InlineData(6, 5, 1)]
+    [InlineData(9, 5, 2)]
+    [InlineData(12, 3, 2)]
+    public void GenerateLotteryNumbers_WithConcentratedScores_LimitsNumbersSharedByGames(
+        int numbersPerGame,
+        int numberOfGames,
+        int expectedLimit)
+    {
+        LotteryConfig config = CreateOverlapConfig();
+
+        IReadOnlyList<HashSet<int>> result =
+            LotteryNumberHelper.GenerateLotteryNumbers(
+                config,
+                [],
+                CreateConcentratedScores(config),
+                numberOfGames: numberOfGames,
+                numbersPerGame: numbersPerGame,
+                random: new Random(42),
+                limitOverlap: true);
+
+        Assert.Equal(numberOfGames, result.Count);
+        Assert.InRange(GetLargestOverlap(result), 0, expectedLimit);
+    }
+
+    [Fact]
+    public void GenerateLotteryNumbers_WithPreviousGames_LimitsNumbersSharedWithThem()
+    {
+        LotteryConfig config = CreateOverlapConfig();
+        HashSet<int> previousGame = Enumerable.Range(1, 12).ToHashSet();
+
+        IReadOnlyList<HashSet<int>> result =
+            LotteryNumberHelper.GenerateLotteryNumbers(
+                config,
+                [],
+                CreateConcentratedScores(config),
+                numberOfGames: 1,
+                numbersPerGame: 11,
+                random: new Random(42),
+                limitOverlap: true,
+                previousGames: [previousGame]);
+
+        HashSet<int> game = Assert.Single(result);
+        Assert.InRange(game.Count(previousGame.Contains), 0, 2);
+    }
+
+    [Fact]
+    public void GenerateLotteryNumbers_WithZeroMaxRepetition_SharesNoNumbers()
+    {
+        LotteryConfig config = CreateOverlapConfig();
+        config.MaxRepetition = 0;
+
+        IReadOnlyList<HashSet<int>> result =
+            LotteryNumberHelper.GenerateLotteryNumbers(
+                config,
+                [],
+                CreateConcentratedScores(config),
+                numberOfGames: 5,
+                numbersPerGame: 6,
+                random: new Random(42),
+                limitOverlap: true);
+
+        Assert.Equal(5, result.Count);
+        Assert.Equal(0, GetLargestOverlap(result));
+    }
+
+    [Fact]
+    public void GenerateLotteryNumbers_WithFixedNumbersInAllGames_DoesNotCountThemAsShared()
+    {
+        LotteryConfig config = CreateOverlapConfig();
+        int[] fixedNumbers = [10, 25, 40];
+
+        IReadOnlyList<HashSet<int>> result =
+            LotteryNumberHelper.GenerateLotteryNumbers(
+                config,
+                [],
+                CreateConcentratedScores(config),
+                numberOfGames: 5,
+                numbersPerGame: 6,
+                random: new Random(42),
+                limitOverlap: true,
+                fixedNumbers: fixedNumbers,
+                fixedNumbersInAllGames: true);
+
+        Assert.Equal(5, result.Count);
+        Assert.All(result, game => Assert.Superset(fixedNumbers.ToHashSet(), game));
+        Assert.InRange(
+            GetLargestOverlap(result.Select(game => game.Except(fixedNumbers).ToHashSet()).ToList()),
+            0,
+            1);
+    }
+
+    [Fact]
+    public void GenerateLotteryNumbers_WhenGamesDoNotFitTheLimit_RaisesItInsteadOfReturningFewer()
+    {
+        LotteryConfig config = CreateOverlapConfig();
+        config.MaxRepetition = 0;
+
+        // Only ten disjoint games of six numbers exist in a range of sixty.
+        IReadOnlyList<HashSet<int>> result =
+            LotteryNumberHelper.GenerateLotteryNumbers(
+                config,
+                [],
+                CreateConcentratedScores(config),
+                numberOfGames: 15,
+                numbersPerGame: 6,
+                random: new Random(42),
+                limitOverlap: true);
+
+        Assert.Equal(15, result.Count);
+        Assert.InRange(GetLargestOverlap(result), 1, 2);
+    }
+
+    [Fact]
+    public void GenerateLotteryNumbers_ForLotofacil_LimitsNumbersSharedByGames()
+    {
+        LotteryConfig config = LotteryFilterHelperTests.CreateLotofacilConfig();
+        config.MaxRepetition = 10;
+
+        IReadOnlyList<HashSet<int>> result =
+            LotteryNumberHelper.GenerateLotteryNumbers(
+                config,
+                CreateRandomHistory(config, drawSize: 15, seed: 1),
+                CreateUniformScores(config),
+                numberOfGames: 10,
+                random: new Random(42),
+                limitOverlap: true);
+
+        Assert.Equal(10, result.Count);
+        Assert.InRange(GetLargestOverlap(result), 5, 10);
+    }
+
+    private static LotteryConfig CreateOverlapConfig()
+    {
+        LotteryConfig config = LotteryFilterHelperTests.CreateMegaSenaConfig();
+        config.MinRepetition = 0;
+        config.MaxRepetition = 1;
+
+        return config;
+    }
+
+    private static NumberScore[] CreateConcentratedScores(LotteryConfig config)
+    {
+        return Enumerable.Range(config.MinValue, config.MaxValue - config.MinValue + 1)
+            .Select(number => new NumberScore
+            {
+                Number = number,
+                Score = Math.Pow(0.6, number * 7 % 60)
+            })
+            .ToArray();
+    }
+
+    private static int GetLargestOverlap(IReadOnlyList<HashSet<int>> games)
+    {
+        return games
+            .SelectMany((game, index) => games
+                .Skip(index + 1)
+                .Select(other => game.Count(other.Contains)))
+            .DefaultIfEmpty(0)
+            .Max();
+    }
+
     private static LotteryHistory[] CreateRandomHistory(LotteryConfig config, int drawSize, int seed)
     {
         Random random = new(seed);
